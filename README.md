@@ -2,17 +2,25 @@
 
 This repository supports Cloudflare Workers with static assets and D1, as well as a standalone Express and MongoDB server. Both serve the same site and share enquiry validation. The databases are independent. No account secrets, custom domains or DNS settings are included.
 
-## Cloudflare review deployment
+## Cloudflare deployment
 
 1. In [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), choose **Create application** and import an existing Git repository as a **Worker**. Authorize GitHub access for `aagamjain22426/kevalyntech` and choose `main`.
 2. Name the new Worker `kevalyntech`. If you already have a Worker with this name, choose an unused name and update `name` in wrangler.jsonc first. Use the repository root and Node 24. Set the build command to `npm run build` and the deploy command to `npx wrangler deploy`. The config designates `dist` for the static assets. The Worker can save enquiries to D1 before email is configured.
 3. Review creation of the `ENQUIRIES` D1 binding. Wrangler [automatically provisions D1](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning) on the first deployment. If prompted, allow the new database. Check the binding under the deployed Worker before testing. With dashboard builds the generated database ID may only appear there.
-4. **Deploy** publishes the review build at a public `workers.dev` address. Git integration can also publish later pushes to the production branch of this Worker. Do not add custom domains, DNS records or routes for the live site until approved. The preview includes a noindex header, which is not access control.
+4. **Deploy** publishes the review build at a public `workers.dev` address. Git integration can also publish later pushes to the production branch of this Worker. For deployment to the approved custom domains, follow the next section once the zone is active. The preview includes a noindex header, which is not access control.
 5. Test the supplied URL using synthetic data. Open a service, click Start a project and submit a sample enquiry. In the Cloudflare dashboard, open D1, select the database bound to `ENQUIRIES`, and inspect the `enquiries` table. The first valid submission creates the table. To confirm acceptance without displaying personal details, use `SELECT service, created_at FROM enquiries ORDER BY created_at DESC LIMIT 5;`. Use only synthetic details in the preview. Configure notifications as described below.
 
 Cloudflare serves the pre-rendered pages and custom 404 directly. The Worker handles `POST /api/contact` on the same origin, caps JSON at 20 KB, limits submissions to approximately 10 per IP per minute per Cloudflare location and stores each unique request once. The limit is enforced by a rate limit binding. Its namespace number must be unique in the account. No IP is written to the enquiries table.
 
 The Workers Free plan includes static asset requests and limited dynamic requests. Review [Worker limits](https://developers.cloudflare.com/workers/platform/pricing/) and [D1 limits](https://developers.cloudflare.com/d1/platform/pricing/) before launch. Free quotas apply across the account. Exceeding them can interrupt form submissions.
+
+### Connect kevalyntech.com and www.kevalyntech.com
+
+1. Verify that the Worker preview at `https://kevalyntech.aagamjain400.workers.dev/portfolio` shows all seven client projects and Ask Kiva. Keep the existing D1 binding. Confirm the project is linked to `aagamjain22426/kevalyntech` on `main`.
+2. Add `kevalyntech.com` to the same Cloudflare account on the Free plan. Compare the imported DNS records against the Vercel DNS zone, including subdomains, CAA, mail and verification records. Keep the existing site reachable throughout the nameserver change.
+3. In the Hostinger domain portfolio, replace the Vercel nameservers with the exact pair Cloudflare assigns to this zone. Wait for Active in Cloudflare. Keep the previous Vercel deployment in place during propagation.
+4. In Worker Settings → Build, use `npm run build` and set the production deploy command to `npm run cf:live`. This targets both hostnames on the existing Worker and preserves runtime variables. Preview branches should continue to use the preview command. With a signed-in CLI the equivalent from the project root is `npm ci && npm run build && npm run cf:live`. Use `npm run cf:live -- --dry-run` after building to check packaging without publishing. If a DNS conflict is reported, inspect the specific web record first and preserve unrelated records.
+5. Verify TLS and the homepage, portfolio and contact pages at both hostnames. Check `/api/contact` with GET for a 405 method response without storing a message. The canonical URL is `https://www.kevalyntech.com`. Only the Worker preview should receive the noindex header. Confirm delivery separately using the notification setup below.
 
 ### Receiving new enquiries by email
 
