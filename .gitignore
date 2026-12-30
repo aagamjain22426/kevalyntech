@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.render/
+.env
+.env.*
+!.env.example
+.data/
+*.log
+test-results/
