@@ -1,6 +1,9 @@
 import { isRequestId, validate, type Fields } from '../src/enquiry.ts'
 
-interface Env {
+import { prepareDatabase, deliver, retryMail } from './outbox.ts'
+import type { MailConfig } from '../server/notify.ts'
+
+interface Env extends MailConfig {
   ASSETS: Fetcher
   ENQUIRIES: D1Database
   CONTACT_LIMIT: RateLimit
@@ -33,29 +36,23 @@ async function readBody(request: Request): Promise<string | null> {
 // An empty, automatically provisioned database needs no manual SQL step.
 // Repeating this on a cold start is safe even when different locations start together.
 let ready = false
-async function save(db: D1Database, id: string, fields: Fields) {
+async function ensureDatabase(db: D1Database) {
   if (!ready) {
-    await db
-      .prepare(
-        `CREATE TABLE IF NOT EXISTS enquiries (
-      id TEXT PRIMARY KEY NOT NULL,
-      name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL,
-      service TEXT NOT NULL, message TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )`,
-      )
-      .run()
+    await prepareDatabase(db)
     ready = true
   }
+}
+async function save(db: D1Database, id: string, fields: Fields) {
+  await ensureDatabase(db)
   const values = [id, fields.name, fields.email, fields.phone, fields.service, fields.message]
   const inserted = await db
     .prepare(
       `INSERT INTO enquiries (id, name, email, phone, service, message)
-    VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
+    VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING RETURNING id`,
     )
     .bind(...values)
-    .run()
-  if (inserted.meta.changes === 1) return reply(201, { accepted: true })
+    .first()
+  if (inserted) return reply(201, { accepted: true })
   // An identical retry can be confirmed without returning any stored contact details.
   const same = await db
     .prepare(
@@ -68,7 +65,12 @@ async function save(db: D1Database, id: string, fields: Fields) {
 }
 
 export default {
-  async fetch(request, env) {
+  async scheduled(_event, env) {
+    if (!env.RESEND_API_KEY) return
+    await ensureDatabase(env.ENQUIRIES)
+    await retryMail(env)
+  },
+  async fetch(request, env, ctx) {
     const url = new URL(request.url)
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
     if (url.pathname !== '/api/contact') return reply(404, { error: 'Endpoint not found.' })
@@ -94,7 +96,11 @@ export default {
       }
       const { fields, errors } = validate(data)
       if (Object.keys(errors).length) return reply(422, { errors })
-      return await save(env.ENQUIRIES, id, fields)
+      const saved = await save(env.ENQUIRIES, id, fields)
+      if (saved.status === 201 && env.RESEND_API_KEY) {
+        ctx.waitUntil(deliver(env, id).catch(() => console.warn('Mail dispatch deferred.')))
+      }
+      return saved
     } catch {
       return reply(503, { error: 'Unable to save the enquiry.' })
     }

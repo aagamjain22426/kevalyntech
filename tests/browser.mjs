@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile, mkdir } from 'node:fs/promises'
 import { AxeBuilder } from '@axe-core/playwright'
+import { projects } from '../src/projects.ts'
 import { withBuild } from './fixture.mjs'
 import { database } from '../server/database.mjs'
 import { business, services, pathFor, enquire, workPath, guidePath } from '../src/catalogue.ts'
@@ -11,7 +12,7 @@ const check = (value, label) => {
   if (!value) checks.push(label)
 }
 const obsolete =
-  /cloud (?:&(?:amp;)? )?devops|\biot\b|machine learning|IT consultancy|social media management|technologies|happy clients/i
+  /cloud (?:&(?:amp;)? )?devops|\biot\b|machine learning|IT consultancy|social media management|technologies|happy clients|concept work|Linea Interiors|First Light Coffee|Relay Enquiries/i
 const output = 'test-results'
 await mkdir(output, { recursive: true })
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -65,7 +66,7 @@ async function verify(page, baseURL) {
         const w = document.documentElement.clientWidth
         return [
           ...document.querySelectorAll(
-            'header a, main h1,main h2,main h3,main p, main a,button,summary,main img,main input,textarea,footer a, .scene, .delivery, .mock, .contact-links',
+            'header a, main h1,main h2,main h3,main p, main a,button,summary,main img,main input,textarea,footer a, .scene, .delivery, .work-art, .contact-links',
           ),
         ]
           .filter((el) => {
@@ -150,13 +151,73 @@ async function verify(page, baseURL) {
   }
   console.log('Keyboard dropdown, mobile menu and all four service selections verified after reload.')
   await page.goto(workPath)
-  for (const service of services) {
-    await page.locator('.filters').getByText(service.name, { exact: true }).click()
-    const results = await page.locator('.project-services').allTextContents()
-    assert.ok(results.length && results.every((text) => text.includes(service.name)))
+  const stories = page.locator('.work-index article')
+  assert.equal(await stories.count(), 7)
+  for (const [i, project] of projects.entries()) {
+    const row = stories.nth(i)
+    assert.equal(await row.locator('h2').textContent(), project.title)
+    assert.equal(await row.locator('a').getAttribute('href'), project.url)
+    if (!project.alt) {
+      assert.equal(await row.locator('img').count(), 0)
+      continue
+    }
+    await row.getByRole('button', { name: /Enlarge website/ }).click()
+    const viewer = page.getByRole('dialog')
+    await viewer.getByLabel('Mobile website').click()
+    await viewer.locator('img').evaluate((img) => img.decode())
+    assert.equal(await viewer.locator('img').evaluate((img) => img.naturalWidth), 390)
+    await viewer.getByLabel('Desktop website').click()
+    await viewer.locator('img').evaluate((img) => img.decode())
+    assert.equal(await viewer.locator('img').evaluate((img) => img.naturalWidth), 1440)
+    await page.keyboard.press('Escape')
+    await viewer.waitFor({ state: 'hidden' })
   }
-  await page.locator('.projects summary').first().click()
-  await page.locator('.projects details[open] dl').waitFor()
+  for (const [filter, count] of [
+    ['Management system', 1],
+    ['Android app', 1],
+    ['Website only', 5],
+    ['All work', 7],
+  ]) {
+    await page.locator('.work-filters').getByText(filter, { exact: true }).click()
+    assert.equal(await stories.count(), count)
+  }
+  await page.goto('/')
+  await page.getByLabel('Previous project').click()
+  assert.equal(await page.locator('.work-copy h3').textContent(), projects.at(-1).title)
+  await page.getByLabel('Next project').click()
+  assert.equal(await page.locator('.work-copy h3').textContent(), projects[0].title)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByLabel('Show Kashjet').click()
+  assert.equal(await page.locator('.work-copy h3').textContent(), 'Kashjet')
+  for (const width of [1440, 320, 390]) {
+    await page.setViewportSize({ width, height: width === 320 ? 650 : 850 })
+    await page.getByLabel('Ask Kiva').click()
+    const panel = page.getByRole('dialog', { name: 'Kiva quick answers' })
+    await panel.getByRole('button', { name: 'Our services' }).click()
+    await panel.getByRole('button', { name: services[2].name }).click()
+    await panel.getByRole('button', { name: 'Cost & timing' }).click()
+    assert.equal(await panel.getByText('Request an estimate').getAttribute('href'), enquire(services[2]))
+    await panel.getByRole('button', { name: 'Talk to the team' }).click()
+    assert.equal(await panel.locator('a[href^="mailto:"]').textContent(), business.email)
+    await panel.getByLabel('Reset conversation').click()
+    await panel.getByLabel('Your question').fill('website ka kitna kharcha hoga?')
+    await panel.getByLabel('Your question').press('Enter')
+    assert.equal(await panel.getByText('Request an estimate').getAttribute('href'), enquire(services[0]))
+    assert.ok(await panel.evaluate((e) => e.scrollWidth <= e.clientWidth))
+    await panel.getByLabel('Reset conversation').click()
+    await page.keyboard.press('Escape')
+    await panel.waitFor({ state: 'hidden' })
+    await page.getByLabel('Ask Kiva').click()
+    await panel.getByLabel('Your question').fill('वेबसाइट की कीमत क्या है?')
+    await panel.getByLabel('Send question').click()
+    await panel.getByText('Request an estimate').click()
+    await page.waitForURL(baseURL + enquire(services[0]))
+    assert.equal(await page.locator('select').inputValue(), services[0].slug)
+    await page.goto('/')
+  }
+  console.log(
+    'Confirmed seven projects, full-size previews, filters, carousel, Kiva and service handover.',
+  )
   await page.goto('/contact')
   await page.getByRole('button', { name: 'Send enquiry' }).click()
   assert.equal(await page.locator('.field-error').count(), 4)

@@ -1,0 +1,228 @@
+.ask-kiva,
+.kiva {
+  position: fixed;
+  inset: auto max(18px, 1.8vw) max(18px, env(safe-area-inset-bottom)) auto;
+}
+.ask-kiva {
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--blue);
+  color: white;
+  border-radius: 99px;
+  padding: 11px 20px 11px 13px;
+  box-shadow:
+    0 6px 25px #05279533,
+    0 0 0 2px #ffffffd6;
+  font-size: 15px;
+  transition: transform 0.25s;
+}
+.footer-base {
+  padding-right: max(0px, 168px - var(--gutter));
+  flex-wrap: wrap;
+  column-gap: 10px;
+}
+@media (max-width: 879px) {
+  .footer-base {
+    padding-right: 54px;
+  }
+}
+@media (max-width: 349px) {
+  .footer-base {
+    padding-right: 0;
+    padding-bottom: 70px;
+  }
+}
+.ask-kiva:hover {
+  transform: translateY(-3px);
+}
+.ask-kiva[aria-expanded='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.kiva {
+  margin: 0;
+  width: 384px;
+  border-radius: 24px;
+  box-shadow: 0 16px 86px #11193938;
+  border: 0;
+  background: var(--frost);
+  color: var(--ink);
+  max-width: calc(100vw - 24px);
+  max-height: none;
+  overflow: hidden;
+  bottom: calc(var(--bottom, 0px) + max(12px, env(safe-area-inset-bottom)));
+}
+.kiva[open] {
+  animation: rise 0.23s ease-out;
+}
+.kiva::backdrop {
+  background: #10172a36;
+}
+.kiva-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(538px, var(--visible, 100dvh) - 38px);
+}
+.kiva-top,
+.kiva-top button,
+.kiva-bottom form,
+.kiva-answer a,
+.kiva-bottom button {
+  display: flex;
+  align-items: center;
+}
+.kiva-top {
+  padding: 19px 12px 19px 20px;
+  background: var(--blue);
+  color: white;
+  gap: 4px;
+}
+.kiva-top div {
+  margin: 0 auto 0 7px;
+}
+.kiva-top strong {
+  font: 750 21px/1.22 var(--display);
+  letter-spacing: -0.04em;
+}
+.kiva-top span {
+  display: block;
+  font-size: 12px;
+}
+.kiva-top button,
+.kiva-bottom button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  justify-content: center;
+  flex: none;
+}
+.kiva-top button:hover {
+  background: #ffffff28;
+}
+.kiva-top button:focus-visible {
+  outline-color: white;
+  outline-offset: 0;
+}
+.kiva-scroll {
+  padding: 19px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 15px;
+  line-height: 1.48;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.kiva-turn {
+  animation: rise 0.22s;
+}
+.kiva-question,
+.kiva-answer {
+  width: fit-content;
+  max-width: 94%;
+  padding: 13px 15px;
+  overflow-wrap: anywhere;
+}
+.kiva-answer {
+  background: white;
+  border-radius: 4px 18px 18px;
+  border: 1px solid #dfe6f4;
+}
+.kiva-question {
+  background: #e1e9ff;
+  border-radius: 18px 4px 18px 18px;
+  margin: 18px 0 12px auto;
+}
+.kiva-answer a {
+  gap: 7px;
+  color: var(--blue);
+  font-weight: 650;
+  font-size: 14px;
+  margin-top: 10px;
+  min-height: 30px;
+}
+.kiva-answer a:hover {
+  text-decoration: underline;
+}
+.kiva-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.kiva-topics button {
+  font-size: 14px;
+  background: white;
+  color: var(--blue);
+  border: 1px solid #adc0ff;
+  padding: 9px 13px;
+  border-radius: 50px;
+  transition: background 0.2s;
+}
+.kiva-topics button:hover {
+  background: #edf2ff;
+}
+.kiva-bottom {
+  background: white;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+}
+.kiva-bottom form {
+  gap: 6px;
+}
+.kiva-bottom input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--frost);
+  border-color: var(--line);
+}
+.kiva-bottom button {
+  margin: 0;
+  background: var(--blue);
+  color: white;
+  width: 44px;
+  height: 44px;
+}
+.kiva-bottom span {
+  display: block;
+  font-size: 11px;
+  text-align: center;
+  color: var(--copy);
+  margin-top: 10px;
+}
+@media (max-width: 879px) {
+  .ask-kiva {
+    padding: 10px;
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .ask-kiva span {
+    display: none;
+  }
+  .kiva {
+    right: 12px;
+  }
+}
+@media (max-width: 360px), (max-height: 490px) {
+  .kiva-top {
+    padding: 8px 10px;
+  }
+  .kiva-top span,
+  .kiva-bottom span {
+    display: none;
+  }
+  .kiva-scroll {
+    padding: 12px;
+    font-size: 14px;
+  }
+  .kiva-bottom {
+    padding: 8px;
+  }
+  .kiva-topics button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}

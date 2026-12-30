@@ -15,7 +15,7 @@ const pages: Record<string, [string, string]> = {
   ],
   [workPath]: [
     'Our Work',
-    'See original concept projects for an interior design studio, a coffee shop and an events team. Filter by service to explore each approach.',
+    'Explore seven client projects by Kevalyn Tech, from Careerly’s recruitment website to TotalTrust’s management system and the P&S Android app.',
   ],
   '/insights': [
     'Insights',

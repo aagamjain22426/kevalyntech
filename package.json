@@ -16,7 +16,7 @@
     "test:browser": "node tests/browser.mjs",
     "cf:dev": "npm run build && wrangler dev --local",
     "cf:check": "npm run build && wrangler deploy --dry-run",
-    "test:cloudflare": "node tests/cloudflare.mjs"
+    "test:cloudflare": "node tests/cloudflare.mjs && node --test tests/mail.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",

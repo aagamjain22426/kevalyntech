@@ -15,7 +15,7 @@ export function validate(input: unknown) {
     if (fields[key].length > limits[key]) errors[key] = 'Use up to ' + limits[key] + ' characters.'
   }
   if (!fields.name || /[\r\n]/.test(fields.name)) errors.name = 'Enter your name.'
-  if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(fields.email))
+  if (!/^[^\s@<>,;"]+@[^\s@.<>,;"]+(?:\.[^\s@.<>,;"]+)+$/.test(fields.email))
     errors.email = 'Enter a valid email address.'
   if (
     fields.phone &&

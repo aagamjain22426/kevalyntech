@@ -51,7 +51,7 @@ function Example() {
             ) : step === 1 ? (
               <div className="mini-panel">
                 <span>Kitchen renovation</span>
-                <strong>The courtyard kitchen</strong>
+                <strong>Plan a kitchen consultation</strong>
                 <b>
                   Request a site visit <ArrowUpRight />
                 </b>
@@ -127,14 +127,14 @@ export function Home() {
         <div className="wrap">
           <div className="section-heading">
             <div>
-              <Eyebrow>Concept work</Eyebrow>
+              <Eyebrow>Client projects</Eyebrow>
               <h2>
                 Selected <em>work.</em>
               </h2>
             </div>
             <TextLink to={workPath}>View all work</TextLink>
           </div>
-          <Projects featured />
+          <Projects />
         </div>
       </section>
       <Faq />

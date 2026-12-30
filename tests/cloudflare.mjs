@@ -13,6 +13,7 @@ const worker = await unstable_dev('cloudflare/worker.ts', {
   inspectorPort: 0,
   persist: false,
   local: true,
+  vars: { RESEND_API_KEY: '' },
   experimental: { disableExperimentalWarning: true, forceLocal: true, watch: false },
 })
 const origin = 'http://127.0.0.1:' + worker.port

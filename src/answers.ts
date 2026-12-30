@@ -1,0 +1,132 @@
+import { business, enquire, pathFor, services, workPath, type Service } from './catalogue'
+import { projects } from './projects'
+
+export type Answer = {
+  text: string
+  link?: [string, string]
+  choices?: string[]
+  service?: Service
+  human?: boolean
+}
+
+export const topics = ['Our services', 'See projects', 'Cost & timing', 'Talk to the team']
+const serviceNames = services.map((s) => s.name)
+const matches = [
+  /\b(web|website[s]?|site|mobile app|apps?|android|ios|portal|billing|software|e-?commerce|store|redesign)\b|वेबसाइट|ऐप|बिलिंग/,
+  /\b(ads?|advertis\w*|marketing|campaigns?|leads?|social media|ppc)\b|मार्केटिंग|विज्ञापन/,
+  /\b(ai|automation|automate|chatbots?|bot|follow[- ]?ups?)\b|ऑटोमेशन|चैटबॉट/,
+  /\b(seo|organic|rank\w*|search|google)\b|सर्च|गूगल/,
+]
+
+const descriptions = [
+  'We build public websites, online shops and apps. For example, the P&S Android app handles quotes, billing and team operations.',
+  'We plan campaigns, build landing pages and track which ads turn into enquiries. Start with the audience and the action you want them to take.',
+  'We help teams sort incoming enquiries, prepare summaries and set reminders. Tell us which repetitive step takes the most time.',
+  'We check how search engines find your pages, improve the content and help local customers discover your business.',
+]
+
+export function answer(question: string, previous?: Service): Answer {
+  const q = question.trim().toLowerCase()
+  const index = matches.findIndex((pattern) => pattern.test(q))
+  const service = index < 0 ? previous : services[index]
+  const contact = service ? enquire(service) : '/contact'
+  const client = projects.find(
+    (p) =>
+      q.includes(p.id) ||
+      q.includes(p.title.toLowerCase()) ||
+      (p.id === 'pns' && /p&s|pancham/.test(q)) ||
+      (p.id === 'totaltrust' && q.includes('total trust')),
+  )
+  if (client)
+    return {
+      text: client.summary,
+      link: ['Visit ' + client.title, client.url],
+      choices: ['See projects', 'Start a project'],
+    }
+  if (
+    /\b(call|phone|whatsapp|number|contact|human|team|person|email|e-mail|talk|support|agent|speak|baat|sampark)\b|संपर्क|बात|नंबर|फ़ोन|फोन|ईमेल/.test(
+      q,
+    )
+  )
+    return {
+      text: 'You can call or email Kevalyn Tech directly. To send the team a brief, use the enquiry form.',
+      human: true,
+      link: ['Send an enquiry', contact],
+    }
+  if (
+    /\b(cost\w*|budget|price\w*|pricing|charges?|estimate|quote|quotation|rates?|packages?|how much|how long|timeline|time|timing|days?|kitn[aei]|paisa|paise|kharcha|daam|din)\b|कीमत|कितन|लागत|समय|खर्च|पैसे|दिन/.test(
+      q,
+    )
+  )
+    return {
+      text: 'Pricing and timing depend on the scope. Share your goals, key features and any deadline. The team will outline the work, cost and timeline for you to review.',
+      link: ['Request an estimate', contact],
+      service,
+      choices: ['See projects', 'Talk to the team'],
+    }
+  if (/\b(start|hire|brief|enquiry|inquiry|book|shuru|begin)\b|शुरू/.test(q))
+    return {
+      text: 'Tell us what you want to build and who will use it. The team will review your enquiry and follow up by email.',
+      link: ['Start a project', contact],
+      service,
+    }
+  if (
+    /\b(projects?|portfolio|clients?|examples?|samples?|past work|previous work|case studies|kaam dikhao|show me your work)\b|प्रोजेक्ट|काम दिखा/.test(
+      q,
+    )
+  )
+    return {
+      text: 'See the websites behind Careerly, Kashjet and more. We also built a management system for TotalTrust and an Android app for P&S.',
+      link: ['Browse all projects', workPath],
+      choices: ['TotalTrust Solutions', 'P&S', 'Careerly', 'Start a project'],
+    }
+  if (
+    /\b(indore|location|where are you|where is kevalyn|office|city|address|india|remote|outside|kaha|kahan)\b|कहाँ|कहां|इंदौर/.test(
+      q,
+    )
+  )
+    return {
+      text:
+        'We’re based in ' +
+        business.city +
+        ', ' +
+        business.country +
+        ' and can work remotely with teams in other time zones.',
+      link: ['About Kevalyn', '/about'],
+    }
+  if (/\b(founder|owner|who started)\b|मालिक/.test(q))
+    return {
+      text: business.founder + ' founded Kevalyn Tech in ' + business.city + '.',
+      link: ['About Kevalyn', '/about'],
+    }
+  if (/existing (website|site)|redesign|revamp|पुरानी वेबसाइट/.test(q))
+    return {
+      text: 'Yes, we can work with your current site. Share the link and tell us where visitors get stuck so we can review what to keep and what to improve.',
+      link: ['Discuss a redesign', enquire(services[0])],
+      service: services[0],
+      choices: ['See projects', 'Cost & timing'],
+    }
+  if (index >= 0) {
+    const s = services[index]
+    return {
+      text: descriptions[index],
+      link: [s.name, pathFor(s)],
+      service: s,
+      choices: ['Cost & timing', 'Start a project', 'Our services'],
+    }
+  }
+  if (/\b(services?|offer|do you do|help|options|kya|kaam)\b|सेवा|काम|क्या/.test(q))
+    return {
+      text: 'Choose a service to see how we can help.',
+      choices: serviceNames,
+      link: ['Explore services', '/services'],
+    }
+  if (/^(hey|hi|hello|namaste|thanks|thank you|who are you)\b|^नमस्ते/.test(q))
+    return {
+      text: 'I’m Kiva, Kevalyn’s automated guide. Ask about services, project examples, pricing or how to reach the team.',
+    }
+  return {
+    text: 'I don’t have an answer for that yet. Pick a topic below or ask the team directly.',
+    link: ['Ask the team', contact],
+  }
+}

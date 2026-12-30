@@ -1,5 +1,6 @@
 import { createServer } from 'node:http'
 import { createApp, serveBuild } from './app.mjs'
+import { notify } from './notify.ts'
 import { database } from './database.mjs'
 
 const dev = process.argv.includes('--dev')
@@ -18,7 +19,15 @@ const db = await database({ uri }).catch(() => {
   throw new Error('MongoDB connection failed. Check the database configuration or local binary.')
 })
 const app = createApp({
-  save: db.save,
+  async save(id, fields) {
+    const result = await db.save(id, fields)
+    if (result === 'created' && process.env.RESEND_API_KEY) {
+      void notify(process.env, id, fields).then((sent) => {
+        if (!sent) console.warn('Enquiry stored. Check the mail provider configuration.')
+      })
+    }
+    return result
+  },
   origins,
   dev,
   proxyHops: Number(process.env.TRUST_PROXY_HOPS || 0),

@@ -5,6 +5,7 @@ import { services, pathFor, guidePath, workPath } from './catalogue'
 import { metadata } from './metadata'
 import { Home } from './Home'
 import { Work } from './Work'
+import { Kiva } from './Kiva'
 import { Contact } from './Contact'
 import { Services, ServicePage, About, Insights, Article, NotFound } from './Pages'
 export default function App() {
@@ -55,6 +56,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <Kiva />
     </div>
   )
 }
