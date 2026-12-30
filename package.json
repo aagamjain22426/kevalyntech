@@ -15,7 +15,7 @@
     "test": "node --test tests/api.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "cf:dev": "npm run build && wrangler dev --local",
-    "cf:live": "wrangler deploy --domain www.kevalyntech.com --domain kevalyntech.com",
+    "cf:live": "npm run build && wrangler deploy",
     "cf:check": "npm run build && wrangler deploy --dry-run",
     "test:cloudflare": "node tests/cloudflare.mjs && node --test tests/mail.test.mjs"
   },

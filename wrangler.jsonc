@@ -5,6 +5,11 @@
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
   "keep_vars": true,
+  // Both existing web hostnames must be proxied by Cloudflare.
+  "routes": [
+    { "pattern": "www.kevalyntech.com/*", "zone_name": "kevalyntech.com" },
+    { "pattern": "kevalyntech.com/*", "zone_name": "kevalyntech.com" }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
