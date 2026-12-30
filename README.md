@@ -22,6 +22,8 @@ The Workers Free plan includes static asset requests and limited dynamic request
 4. In the Hostinger domain portfolio replace the Vercel nameservers with the exact pair Cloudflare assigns to this zone. Wait for Active in Cloudflare. Keep the previous Vercel deployment in place during propagation. For subsequent releases use the normal build and deploy commands above or `npm ci && npm run cf:live` from an authenticated CLI. Both exact routes are versioned in wrangler.jsonc and the Worker serves the pages from its own assets.
 5. Verify TLS and the homepage, portfolio and contact pages at both hostnames. Check `/api/contact` with GET for a 405 method response without storing a message. The canonical URL is `https://www.kevalyntech.com`. Only the Worker preview should receive the noindex header. Confirm delivery separately using the notification setup below.
 
+Plain HTTP requests for the two approved website hosts use the separate `kevalyntech-https` Worker. Its two HTTP-only routes return 308 redirects that keep the path and query string. It has no access to D1 or mail settings. HTTPS continues to use the normal static asset delivery path. Deploy redirect changes with `npm run cf:https`. The normal site deploy can run independently.
+
 ### Receiving new enquiries by email
 
 D1 stores new messages in `enquiries`. The Worker also queues each new record once in `enquiry_mail`. Records from before the update are left alone. To switch on email forwarding, add the following **runtime** settings under Workers & Pages → kevalyntech → Settings → Variables and Secrets. Never put a key in the repository, browser, build variables or a chat.

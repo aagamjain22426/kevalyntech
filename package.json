@@ -15,9 +15,10 @@
     "test": "node --test tests/api.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "cf:dev": "npm run build && wrangler dev --local",
-    "cf:live": "npm run build && wrangler deploy",
-    "cf:check": "npm run build && wrangler deploy --dry-run",
-    "test:cloudflare": "node tests/cloudflare.mjs && node --test tests/mail.test.mjs"
+    "cf:live": "npm run build && wrangler deploy && npm run cf:https",
+    "cf:https": "wrangler deploy --config cloudflare/https.jsonc",
+    "cf:check": "npm run build && wrangler deploy --dry-run && npm run cf:https -- --dry-run",
+    "test:cloudflare": "node tests/cloudflare.mjs && node --test tests/mail.test.mjs tests/https.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",
