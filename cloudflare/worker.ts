@@ -1,0 +1,102 @@
+import { isRequestId, validate, type Fields } from '../src/enquiry.ts'
+
+interface Env {
+  ASSETS: Fetcher
+  ENQUIRIES: D1Database
+  CONTACT_LIMIT: RateLimit
+}
+
+const maxBytes = 20 * 1024
+const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+const reply = (status: number, body: object) => Response.json(body, { status, headers })
+
+// Check each chunk too, since a streaming request may omit Content-Length.
+async function readBody(request: Request): Promise<string | null> {
+  if (Number(request.headers.get('content-length')) > maxBytes) return null
+  if (!request.body) return ''
+  const reader = request.body.getReader()
+  const decoder = new TextDecoder()
+  let total = 0
+  let text = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) return text + decoder.decode()
+    total += value.byteLength
+    if (total > maxBytes) {
+      await reader.cancel()
+      return null
+    }
+    text += decoder.decode(value, { stream: true })
+  }
+}
+
+// An empty, automatically provisioned database needs no manual SQL step.
+// Repeating this on a cold start is safe even when different locations start together.
+let ready = false
+async function save(db: D1Database, id: string, fields: Fields) {
+  if (!ready) {
+    await db
+      .prepare(
+        `CREATE TABLE IF NOT EXISTS enquiries (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL,
+      service TEXT NOT NULL, message TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )`,
+      )
+      .run()
+    ready = true
+  }
+  const values = [id, fields.name, fields.email, fields.phone, fields.service, fields.message]
+  const inserted = await db
+    .prepare(
+      `INSERT INTO enquiries (id, name, email, phone, service, message)
+    VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
+    )
+    .bind(...values)
+    .run()
+  if (inserted.meta.changes === 1) return reply(201, { accepted: true })
+  // An identical retry can be confirmed without returning any stored contact details.
+  const same = await db
+    .prepare(
+      `SELECT 1 FROM enquiries
+    WHERE id=? AND name=? AND email=? AND phone=? AND service=? AND message=?`,
+    )
+    .bind(...values)
+    .first()
+  return same ? reply(200, { accepted: true }) : reply(409, { error: 'Request ID already used.' })
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url)
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
+    if (url.pathname !== '/api/contact') return reply(404, { error: 'Endpoint not found.' })
+    if (request.method !== 'POST')
+      return new Response(null, { status: 405, headers: { ...headers, Allow: 'POST' } })
+    if (request.headers.get('origin') !== url.origin) return reply(403, { error: 'Origin not allowed.' })
+    const mime = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+    if (mime !== 'application/json') return reply(415, { error: 'Expected JSON.' })
+
+    try {
+      const key = request.headers.get('CF-Connecting-IP') || 'local'
+      const quota = await env.CONTACT_LIMIT.limit({ key })
+      if (!quota.success) return reply(429, { error: 'Too many enquiries. Please try again later.' })
+      const id = request.headers.get('idempotency-key') || ''
+      if (!isRequestId(id)) return reply(400, { error: 'Missing or invalid request ID.' })
+      const body = await readBody(request)
+      if (body === null) return reply(413, { error: 'Request too large.' })
+      let data: unknown
+      try {
+        data = JSON.parse(body)
+      } catch {
+        return reply(400, { error: 'Invalid request.' })
+      }
+      const { fields, errors } = validate(data)
+      if (Object.keys(errors).length) return reply(422, { errors })
+      return await save(env.ENQUIRIES, id, fields)
+    } catch {
+      return reply(503, { error: 'Unable to save the enquiry.' })
+    }
+  },
+} satisfies ExportedHandler<Env>

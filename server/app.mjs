@@ -3,7 +3,7 @@ import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
 import { resolve } from 'node:path'
 import { readFile } from 'node:fs/promises'
-import { validate } from '../src/enquiry.ts'
+import { validate, isRequestId } from '../src/enquiry.ts'
 
 export function createApp({ save, origins, proxyHops = 0, dev = false, limit = 12 }) {
   const app = express()
@@ -37,8 +37,7 @@ export function createApp({ save, origins, proxyHops = 0, dev = false, limit = 1
     express.json({ limit: '20kb' }),
     async (req, res) => {
       const key = req.get('idempotency-key') || ''
-      if (!/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(key))
-        return res.status(400).json({ error: 'Missing or invalid request ID.' })
+      if (!isRequestId(key)) return res.status(400).json({ error: 'Missing or invalid request ID.' })
       const { fields, errors } = validate(req.body)
       if (Object.keys(errors).length) return res.status(422).json({ errors })
       const result = await save(key, fields)

@@ -2,3 +2,5 @@ dist
 .render
 .data
 test-results
+
+.wrangler

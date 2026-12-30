@@ -26,3 +26,5 @@ export function validate(input: unknown) {
   if (fields.message.length < 10) errors.message = 'Describe your project in at least 10 characters.'
   return { fields, errors }
 }
+
+export const isRequestId = (key: string) => /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(key)
