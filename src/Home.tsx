@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, Plus, Search, MousePointerClick, BellRing } from '
 import { workPath } from './catalogue'
 import { Eyebrow, Button, Faq, Invite, TextLink, ServiceStrip, Sculpture } from './shared'
 import { Projects } from './Work'
+import { Testimonials } from './Testimonials'
 
 const stages = [
   {
@@ -137,6 +138,7 @@ export function Home() {
           <Projects />
         </div>
       </section>
+      <Testimonials />
       <Faq />
       <Invite />
     </>

@@ -10,12 +10,13 @@ import {
   Menu,
   X,
   Plus,
+  MapPin,
   Megaphone,
   Sparkles,
   Search,
   type LucideIcon,
 } from 'lucide-react'
-import { business, services, pathFor, workPath, type Slug } from './catalogue'
+import { business, address, mapUrl, services, pathFor, workPath, type Slug } from './catalogue'
 import { commonQuestions, type Questions } from './content'
 
 export const icons: Record<Slug, LucideIcon> = {
@@ -245,9 +246,12 @@ export function Contacts() {
     <>
       <a href={'mailto:' + business.email}>{business.email}</a>
       <a href={'tel:' + business.phone.replaceAll(' ', '')}>{business.phone}</a>
-      <span>
-        {business.city}, {business.country}
-      </span>
+      <address className="studio-address">
+        <div>{address}</div>
+        <a href={mapUrl} target="_blank" rel="noopener noreferrer">
+          <MapPin size={17} /> View on Google Maps <ArrowUpRight size={16} />
+        </a>
+      </address>
     </>
   )
 }

@@ -2,9 +2,19 @@ import assert from 'node:assert/strict'
 import { readFile, mkdir } from 'node:fs/promises'
 import { AxeBuilder } from '@axe-core/playwright'
 import { projects } from '../src/projects.ts'
+import { testimonials } from '../src/testimonials.ts'
 import { withBuild } from './fixture.mjs'
 import { database } from '../server/database.mjs'
-import { business, services, pathFor, enquire, workPath, guidePath } from '../src/catalogue.ts'
+import {
+  business,
+  address,
+  mapUrl,
+  services,
+  pathFor,
+  enquire,
+  workPath,
+  guidePath,
+} from '../src/catalogue.ts'
 const paths = JSON.parse(await readFile('dist/routes.json', 'utf8'))
 const db = await database({ temporary: true })
 const checks = []
@@ -37,6 +47,11 @@ async function verify(page, baseURL) {
     assert.equal(status, 200)
     assert.equal((body.match(/<h1[ >]/g) || []).length, 1, path)
     assert.ok(!obsolete.test(body), path)
+    assert.ok(body.includes(address), 'Missing office address on ' + path)
+    const schema = JSON.parse(body.match(/<script[^>]+id="schema">(.*?)<\/script>/)[1])
+    const office = schema['@graph'][0].address
+    assert.equal(office.postalCode, business.postalCode)
+    assert.equal(office.streetAddress, business.street)
     assert.ok(body.includes('rel="canonical" href="' + business.url + path + '"'), path)
     assert.equal(sitemap.includes('<loc>' + business.url + path + '</loc>'), path !== guidePath)
     titles.add(body.match(/<title>(.*?)<\/title>/)[1])
@@ -87,6 +102,14 @@ async function verify(page, baseURL) {
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
         width + ' scroll ' + route,
       )
+      if (route === '/contact') {
+        for (const container of ['footer', '.contact-links']) {
+          const card = page.locator(container + ' .studio-address')
+          assert.equal(await card.locator('div').textContent(), address)
+          assert.equal(await card.locator('a').getAttribute('href'), mapUrl)
+          assert.equal(new URL(mapUrl).searchParams.get('query'), address)
+        }
+      }
       if (route === '/') {
         const box = await page.locator('h1').boundingBox()
         assert.ok(
@@ -110,6 +133,16 @@ async function verify(page, baseURL) {
         await page.locator('.step button').nth(1).click()
         await page.locator('.step button').nth(2).click()
         await page.locator('.selected p').filter({ hasText: 'AI summarises' }).waitFor()
+        const quote = page.locator('.voices figure:visible')
+        assert.equal(await page.locator('.voices figure').count(), 5)
+        for (const review of testimonials) {
+          assert.equal(await quote.locator('strong').textContent(), review.name)
+          assert.equal(await quote.locator('blockquote').textContent(), '“' + review.quote + '”')
+          await page.getByRole('button', { name: 'Next testimonial' }).click()
+        }
+        assert.equal(await quote.locator('strong').textContent(), testimonials[0].name)
+        await page.getByRole('button', { name: 'Previous testimonial' }).press('Enter')
+        assert.equal(await quote.locator('strong').textContent(), testimonials.at(-1).name)
         await page.locator('.faq summary').first().click()
         await page.locator('.faq details[open]').waitFor()
       }
@@ -199,6 +232,9 @@ async function verify(page, baseURL) {
     assert.equal(await panel.getByText('Request an estimate').getAttribute('href'), enquire(services[2]))
     await panel.getByRole('button', { name: 'Talk to the team' }).click()
     assert.equal(await panel.locator('a[href^="mailto:"]').textContent(), business.email)
+    await panel.getByRole('button', { name: 'Office address' }).click()
+    assert.ok((await panel.locator('.kiva-answer').last().textContent()).includes(address))
+    assert.equal(await panel.getByText('View on Google Maps').getAttribute('href'), mapUrl)
     await panel.getByLabel('Reset conversation').click()
     await panel.getByLabel('Your question').fill('website ka kitna kharcha hoga?')
     await panel.getByLabel('Your question').press('Enter')

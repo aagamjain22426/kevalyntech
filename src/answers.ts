@@ -1,4 +1,13 @@
-import { business, enquire, pathFor, services, workPath, type Service } from './catalogue'
+import {
+  business,
+  address,
+  mapUrl,
+  enquire,
+  pathFor,
+  services,
+  workPath,
+  type Service,
+} from './catalogue'
 import { projects } from './projects'
 
 export type Answer = {
@@ -44,6 +53,16 @@ export function answer(question: string, previous?: Service): Answer {
       choices: ['See projects', 'Start a project'],
     }
   if (
+    /\b(address|directions?|location|office|map|maps|where are you|where is kevalyn|kaha|kahan|pata)\b|पता|कहाँ|कहां|ऑफिस|लोकेशन/.test(
+      q,
+    )
+  )
+    return {
+      text: address,
+      link: ['View on Google Maps', mapUrl],
+      choices: ['Talk to the team', 'Start a project'],
+    }
+  if (
     /\b(call|phone|whatsapp|number|contact|human|team|person|email|e-mail|talk|support|agent|speak|baat|sampark)\b|संपर्क|बात|नंबर|फ़ोन|फोन|ईमेल/.test(
       q,
     )
@@ -52,6 +71,7 @@ export function answer(question: string, previous?: Service): Answer {
       text: 'You can call or email Kevalyn Tech directly. To send the team a brief, use the enquiry form.',
       human: true,
       link: ['Send an enquiry', contact],
+      choices: ['Office address', 'Our services', 'See projects'],
     }
   if (
     /\b(cost\w*|budget|price\w*|pricing|charges?|estimate|quote|quotation|rates?|packages?|how much|how long|timeline|time|timing|days?|kitn[aei]|paisa|paise|kharcha|daam|din)\b|कीमत|कितन|लागत|समय|खर्च|पैसे|दिन/.test(
@@ -80,11 +100,7 @@ export function answer(question: string, previous?: Service): Answer {
       link: ['Browse all projects', workPath],
       choices: ['TotalTrust Solutions', 'P&S', 'Careerly', 'Start a project'],
     }
-  if (
-    /\b(indore|location|where are you|where is kevalyn|office|city|address|india|remote|outside|kaha|kahan)\b|कहाँ|कहां|इंदौर/.test(
-      q,
-    )
-  )
+  if (/\b(indore|city|india|remote|outside)\b|इंदौर/.test(q))
     return {
       text:
         'We’re based in ' +

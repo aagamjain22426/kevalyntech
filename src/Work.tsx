@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, Monitor, Smartphone, X } f
 import { projects, type Project } from './projects'
 import { services } from './catalogue'
 import { Eyebrow, Invite } from './shared'
+import { useCarousel } from './useCarousel'
 import './work.css'
 
 const number = (n: number) => String(n).padStart(2, '0')
@@ -134,12 +135,8 @@ function Story({ project, featured = false }: { project: Project; featured?: boo
 }
 
 export function Projects() {
-  const [index, select] = useState(0)
-  const start = useRef<{ x: number; y: number } | null>(null)
+  const { index, select, move, swipe } = useCarousel(projects.length)
   const project = projects[index]
-  function move(step: number) {
-    select((current) => (current + step + projects.length) % projects.length)
-  }
   return (
     <div
       className="work-reel"
@@ -183,21 +180,7 @@ export function Projects() {
           </button>
         </div>
       </div>
-      <div
-        aria-live="polite"
-        aria-atomic="true"
-        onTouchStart={(e) => {
-          const t = e.touches[0]
-          start.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null
-        }}
-        onTouchEnd={(e) => {
-          if (!start.current || (e.target instanceof Element && e.target.closest('dialog'))) return
-          const dx = e.changedTouches[0].clientX - start.current.x
-          const dy = e.changedTouches[0].clientY - start.current.y
-          start.current = null
-          if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1)
-        }}
-      >
+      <div aria-live="polite" aria-atomic="true" {...swipe}>
         <Story key={project.id} project={project} featured />
       </div>
     </div>

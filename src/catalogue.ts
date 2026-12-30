@@ -13,9 +13,19 @@ export const business = {
   url: 'https://www.kevalyntech.com',
   email: 'kevalyntech@outlook.com',
   phone: '+91 9977071458',
+  street: '302, Sahyog Apartment B, Sainath Colony, Goyal Nagar',
   city: 'Indore',
+  region: 'Madhya Pradesh',
+  postalCode: '452016',
   country: 'India',
   founder: 'Aagam Jain',
 }
+export const address = [
+  business.street,
+  business.city,
+  business.region + ' ' + business.postalCode,
+  business.country,
+].join(', ')
+export const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address)
 export const guidePath = '/insights/google-ads-landing-page'
 export const workPath = '/portfolio'

@@ -50,8 +50,10 @@ export function metadata(path: string) {
     telephone: b.phone,
     address: {
       '@type': 'PostalAddress',
+      streetAddress: b.street,
       addressLocality: b.city,
-      addressRegion: 'Madhya Pradesh',
+      addressRegion: b.region,
+      postalCode: b.postalCode,
       addressCountry: 'IN',
     },
     founder: { '@type': 'Person', name: b.founder },
