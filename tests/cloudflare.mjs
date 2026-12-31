@@ -32,6 +32,10 @@ async function post(key, data = payload, headers = {}) {
   })
 }
 try {
+  const verification = 'google456d2d3d95d9bef3.html'
+  const file = await fetch(origin + '/' + verification, { redirect: 'manual' })
+  assert.equal(file.status, 200)
+  assert.equal(await file.text(), 'google-site-verification: ' + verification)
   const paths = JSON.parse(await readFile('dist/routes.json', 'utf8'))
   for (const route of paths) {
     const response = await fetch(origin + route, { redirect: 'manual' })

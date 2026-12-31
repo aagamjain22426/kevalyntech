@@ -72,6 +72,11 @@ export default {
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    // Serve the exact Search Console filename without the static HTML redirect.
+    if (url.pathname === '/google456d2d3d95d9bef3.html') {
+      url.pathname = url.pathname.slice(0, -5)
+      return env.ASSETS.fetch(new Request(url, request))
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
     if (url.pathname !== '/api/contact') return reply(404, { error: 'Endpoint not found.' })
     if (request.method !== 'POST')
