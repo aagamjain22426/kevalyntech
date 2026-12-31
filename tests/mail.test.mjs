@@ -80,4 +80,9 @@ test('Worker stores first, queues once and retries notifications without changin
   assert.equal(mail[2].body.from, env.ENQUIRY_FROM)
   assert.deepEqual(mail[2].body.to, [env.ENQUIRY_TO])
   assert.notEqual(mail[2].headers['Idempotency-Key'], headers['Idempotency-Key'])
+  for (const service of [services[1], services[4]]) {
+    assert.equal(await post(randomUUID(), { ...fields, service: service.slug }), 201)
+    await Promise.all(tasks)
+    assert.ok(mail.at(-1).body.subject.includes(service.name))
+  }
 })

@@ -15,6 +15,9 @@ export function createApp({ save, origins, proxyHops = 0, dev = false, limit = 1
       strictTransportSecurity: false,
     }),
   )
+  app.get(['/services/digital-marketing', '/services/digital-marketing/index.html'], (req, res) => {
+    res.redirect(301, '/services/performance-marketing' + req.url.slice(req.path.length))
+  })
   app.use('/api', (_req, res, next) => {
     res.set('Cache-Control', 'no-store')
     next()

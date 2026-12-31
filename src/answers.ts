@@ -7,6 +7,7 @@ import {
   services,
   workPath,
   campaignsPath,
+  designMatePath,
   type Service,
 } from './catalogue'
 import { projects } from './projects'
@@ -21,6 +22,8 @@ export type Answer = {
 
 export const topics = ['Our services', 'See projects', 'Cost & timing', 'Talk to the team']
 const serviceNames = services.map((s) => s.name)
+const crmIntent =
+  /\b(crm|(?:customer|client)s? (?:relationship |relations )?management|lead (?:management|tracking)|sales pipeline)\b|सीआरएम|सी आर एम|क्लाइंट मैनेजमेंट/
 const matches = [
   /\b(web|website[s]?|site|mobile app|apps?|android|ios|portal|billing|software|e-?commerce|store|redesign)\b|वेबसाइट|ऐप|बिलिंग/,
   /\b(ads?|advertis\w*|marketing|campaigns?|leads?|social media|ppc)\b|मार्केटिंग|विज्ञापन/,
@@ -33,24 +36,30 @@ const descriptions = [
   'We plan campaigns, build landing pages and track which ads turn into enquiries. Start with the audience and the action you want them to take.',
   'We help teams sort incoming enquiries, prepare summaries and set reminders. Tell us which repetitive step takes the most time.',
   'We check how search engines find your pages, improve the content and help local customers discover your business.',
+  'A CRM keeps client details, notes and quotes together. We set up sales stages and reminders so your team can see who needs a follow-up and when.',
 ]
 
 export function answer(question: string, previous?: Service): Answer {
   const q = question.trim().toLowerCase()
-  const index = matches.findIndex((pattern) => pattern.test(q))
+  const index = crmIntent.test(q)
+    ? services.findIndex((s) => s.slug === 'crm')
+    : matches.findIndex((pattern) => pattern.test(q))
   const service = index < 0 ? previous : services[index]
   const contact = service ? enquire(service) : '/contact'
   const client = projects.find(
     (p) =>
       q.includes(p.id) ||
       q.includes(p.title.toLowerCase()) ||
+      (p.id === 'designmate' && q.includes('design mate')) ||
       (p.id === 'pns' && /p&s|pancham/.test(q)) ||
       (p.id === 'totaltrust' && q.includes('total trust')),
   )
   if (client)
     return {
       text: client.summary,
-      link: ['Visit ' + client.title, client.url],
+      link:
+        'url' in client ? ['Visit ' + client.title, client.url] : ['View DesignMate', designMatePath],
+      service: services[0],
       choices: ['See projects', 'Start a project'],
     }
   if (
@@ -92,7 +101,7 @@ export function answer(question: string, previous?: Service): Answer {
       service,
     }
   if (
-    matches[1].test(q) &&
+    index === 1 &&
     /\b(campaigns|portfolio|examples?|projects?|results?|case studies|reports?|past work)\b|प्रोजेक्ट/.test(
       q,
     )
@@ -109,9 +118,16 @@ export function answer(question: string, previous?: Service): Answer {
     )
   )
     return {
-      text: 'Explore Kevalyn’s portfolio, from the TotalTrust management system and P&S Android app to websites and digital marketing campaigns.',
+      text: 'Explore Kevalyn’s portfolio, from the TotalTrust management system and P&S Android app to websites and performance marketing campaigns.',
       link: ['Browse all projects', workPath],
-      choices: ['Marketing campaigns', 'TotalTrust Solutions', 'P&S', 'Careerly', 'Start a project'],
+      choices: [
+        'Marketing campaigns',
+        'TotalTrust Solutions',
+        'DesignMate',
+        'P&S',
+        'Careerly',
+        'Start a project',
+      ],
     }
   if (/\b(indore|city|india|remote|outside)\b|इंदौर/.test(q))
     return {

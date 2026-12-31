@@ -18,7 +18,7 @@ const stages = [
   },
   {
     title: 'Confirm a time',
-    text: 'AI summarises the request. A reminder goes to the studio team so someone can check availability and confirm a time with the homeowner.',
+    text: 'AI summarises the request in the studio’s CRM. A reminder prompts the team to check availability and confirm a time with the homeowner.',
     icon: BellRing,
   },
 ]
@@ -60,7 +60,7 @@ function Example() {
             ) : (
               <div className="mini-panel">
                 <span>
-                  <BellRing size={17} /> Follow-up reminder
+                  <BellRing size={17} /> CRM reminder
                 </span>
                 <strong>Confirm the site visit</strong>
                 <p>Kitchen renovation in Indore. Saturday morning preferred.</p>
@@ -109,8 +109,8 @@ export function Home() {
               <em>to customer.</em>
             </h1>
             <p className="intro-copy">
-              We build websites and apps, attract leads with ads and SEO, and automate follow-ups with
-              AI.
+              We build websites and apps, attract customers with ads and SEO, and help teams follow up
+              with CRM and AI.
             </p>
             <div className="hero-actions flex items-center">
               <Button />

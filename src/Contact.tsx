@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, useLayoutEffect, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, CheckCircle2, ChevronDown, LoaderCircle } from 'lucide-react'
-import { services } from './catalogue'
+import { canonicalService, services } from './catalogue'
 import { validate, limits, type Errors, type Fields } from './enquiry'
 import { Contacts, Eyebrow } from './shared'
 
@@ -168,7 +168,7 @@ function EnquiryForm({ service }: { service: string }) {
 }
 export function Contact() {
   const [params] = useSearchParams()
-  const selected = services.find((s) => s.slug === params.get('service'))?.slug || ''
+  const selected = services.find((s) => s.slug === canonicalService(params.get('service')))?.slug || ''
   return (
     <section className="section wrap contact-grid">
       <div className="page-heading">

@@ -1,11 +1,15 @@
 export const services = [
   { slug: 'web-app-development', name: 'Web & App Development' },
-  { slug: 'digital-marketing', name: 'Digital Marketing' },
+  { slug: 'performance-marketing', name: 'Performance Marketing' },
   { slug: 'ai-automation', name: 'AI & Automation' },
   { slug: 'seo', name: 'SEO' },
+  { slug: 'crm', name: 'CRM' },
 ] as const
 export type Service = (typeof services)[number]
 export type Slug = Service['slug']
+// Preserve old links, saved enquiries and pending email notifications.
+export const canonicalService = (slug: string | null) =>
+  slug === 'digital-marketing' ? 'performance-marketing' : slug
 export const pathFor = (service: Service) => '/services/' + service.slug
 export const enquire = (service: Service) => '/contact?service=' + service.slug
 export const business = {
@@ -29,4 +33,5 @@ export const address = [
 export const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address)
 export const guidePath = '/insights/google-ads-landing-page'
 export const workPath = '/portfolio'
+export const designMatePath = workPath + '?service=ios-app'
 export const campaignsPath = workPath + '?service=' + services[1].slug

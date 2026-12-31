@@ -39,6 +39,14 @@ try {
     assert.match(await response.text(), /<h1[ >]/)
     assert.ok(response.headers.get('content-security-policy'), route)
   }
+  const redirect = await fetch(origin + '/services/digital-marketing?from=legacy', {
+    redirect: 'manual',
+  })
+  assert.equal(redirect.status, 301)
+  assert.equal(
+    new URL(redirect.headers.get('location'), origin).pathname,
+    '/services/performance-marketing',
+  )
   const missing = await fetch(origin + '/unavailable/page')
   assert.equal(missing.status, 404)
   assert.match(await missing.text(), /Page Not Found/)
@@ -56,10 +64,10 @@ try {
       if (m.type() === 'error') errors.push(m.text())
     })
     page.setDefaultTimeout(8000)
-    await page.goto(origin + enquire(services[2]))
+    await page.goto(origin + enquire(services[4]))
     await page.waitForFunction(
       (slug) => document.querySelector('select')?.value === slug,
-      services[2].slug,
+      services[4].slug,
     )
     await page.fill('#name', payload.name)
     await page.fill('#email', payload.email)

@@ -1,4 +1,4 @@
-import { services } from './catalogue.ts'
+import { canonicalService, services } from './catalogue.ts'
 
 export const limits = { name: 100, email: 254, phone: 30, service: 60, message: 2500 }
 export type Fields = Record<keyof typeof limits, string>
@@ -22,6 +22,7 @@ export function validate(input: unknown) {
     (!/^\+?[\d ().-]+$/.test(fields.phone) || !/^\d{7,15}$/.test(fields.phone.replace(/\D/g, '')))
   )
     errors.phone = 'Use a phone number with 7 to 15 digits.'
+  fields.service = canonicalService(fields.service) ?? ''
   if (!services.some((s) => s.slug === fields.service)) errors.service = 'Choose a service.'
   if (fields.message.length < 10) errors.message = 'Describe your project in at least 10 characters.'
   return { fields, errors }

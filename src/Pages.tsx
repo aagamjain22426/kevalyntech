@@ -5,6 +5,7 @@ import {
   pathFor,
   enquire,
   campaignsPath,
+  workPath,
   guidePath,
   business,
   type Service,
@@ -22,8 +23,8 @@ export function Services() {
             What we <em>do.</em>
           </h1>
           <p>
-            Choose where you need help, from building your first website to following up with the people
-            who find it.
+            Choose where you need help, from building a website and finding customers to managing client
+            relationships.
           </p>
         </div>
         <div className="service-rows">
@@ -60,7 +61,12 @@ export function ServicePage({ service: s }: { service: Service }) {
           <p>{problem}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2">
             <Button to={enquire(s)} />
-            {s.slug === 'digital-marketing' && <TextLink to={campaignsPath}>View campaigns</TextLink>}
+            {s.slug === 'performance-marketing' && (
+              <TextLink to={campaignsPath}>View campaigns</TextLink>
+            )}
+            {s.slug === 'crm' && (
+              <TextLink to={workPath + '?service=' + s.slug}>View a project</TextLink>
+            )}
           </div>
         </div>
         <div className="delivery">

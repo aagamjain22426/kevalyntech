@@ -23,7 +23,7 @@ after(async () => {
 })
 const post = (target = app, id = randomUUID()) =>
   request(target).post('/api/contact').set('Origin', origin).set('Idempotency-Key', id)
-test('saves four service choices, strips unrelated fields and accepts omitted phone', async () => {
+test('saves all five service choices, strips unrelated fields and accepts omitted phone', async () => {
   for (const s of services) {
     const id = randomUUID()
     const payload = { ...sample, service: s.slug, extra: 'ignored' }
@@ -35,6 +35,13 @@ test('saves four service choices, strips unrelated fields and accepts omitted ph
     assert.equal(doc.service, s.slug)
     assert.equal(doc.extra, undefined)
   }
+})
+test('older campaign forms still submit to performance marketing', async () => {
+  const id = randomUUID()
+  await post(app, id)
+    .send({ ...sample, service: 'digital-marketing' })
+    .expect(201)
+  assert.equal((await db.model.findById(id).lean()).service, 'performance-marketing')
 })
 test('replaying the same request after a lost response does not create another enquiry', async () => {
   const id = randomUUID()

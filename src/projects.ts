@@ -1,16 +1,42 @@
-export type Project = {
+type ProjectInfo = {
   id: string
   title: string
   sector: string
-  url: string
   summary: string
-  product?: 'Management system' | 'Android app'
-  alt?: string
   tint: string
 }
 
+export type WebsiteProject = ProjectInfo & {
+  url: string
+  alt?: string
+  product?: 'Management system' | 'Android app'
+  clientManagement?: boolean
+}
+export type Project = WebsiteProject | (ProjectInfo & { product: 'Android & iOS app' })
+
 // The two device views always show the public website. Internal tools stay private.
 export const projects: Project[] = [
+  {
+    id: 'totaltrust',
+    title: 'TotalTrust Solutions',
+    sector: 'Facility management',
+    url: 'https://www.ttrustsolutions.com/',
+    summary:
+      'From electrical servicing to a full office renovation, facilities teams need to know exactly what a quote covers. We built a site where they can review completed work and request an itemised estimate, plus a management system for TotalTrust’s quotations, billing and client records.',
+    product: 'Management system',
+    clientManagement: true,
+    alt: 'TotalTrust’s facility maintenance services, office renovation and quotation request',
+    tint: '#cce5fb',
+  },
+  {
+    id: 'designmate',
+    title: 'DesignMate',
+    sector: 'Architecture',
+    product: 'Android & iOS app',
+    summary:
+      'DesignMate brings site coordination and billing into one mobile app for architecture firms. We built this SaaS product in Flutter so teams can manage supervisors and vendors, prepare quotations and issue invoices on Android and iOS.',
+    tint: '#173fa6',
+  },
   {
     id: 'careerly',
     title: 'Careerly',
@@ -20,17 +46,6 @@ export const projects: Project[] = [
       'A graduate looking for training and a recruiter looking for talent arrive with different questions. We gave each a distinct route through Careerly, with career programmes and placement support on one side and hiring enquiries on the other.',
     alt: 'Careerly’s sunset skyline and separate paths for candidates and employers',
     tint: '#f8ded4',
-  },
-  {
-    id: 'totaltrust',
-    title: 'TotalTrust Solutions',
-    sector: 'Facility management',
-    url: 'https://www.ttrustsolutions.com/',
-    summary:
-      'From electrical servicing to a full office renovation, facilities teams need to know exactly what a quote covers. We built a site where they can review completed work and request an itemised estimate, plus a management system for TotalTrust’s quotations, billing and client records.',
-    product: 'Management system',
-    alt: 'TotalTrust’s facility maintenance services, office renovation and quotation request',
-    tint: '#cce5fb',
   },
   {
     id: 'aiod',

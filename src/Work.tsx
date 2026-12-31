@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, Monitor, Smartphone, X } from 'lucide-react'
-import { projects, type Project } from './projects'
-import { useSearchParams } from 'react-router-dom'
+import { projects, type Project, type WebsiteProject } from './projects'
+import { useSearchParams, Link } from 'react-router-dom'
 import { campaigns, type Campaign } from './campaigns'
+import { DesignMateArt } from './DesignMateArt'
 import { CampaignStory } from './CampaignStory'
-import { services } from './catalogue'
+import { canonicalService, enquire, services } from './catalogue'
 import { Eyebrow, Invite } from './shared'
 import { useCarousel } from './useCarousel'
 import './work.css'
@@ -17,7 +18,7 @@ for (let i = 0; i < Math.max(projects.length, campaigns.length); i++) {
 
 const number = (n: number) => String(n).padStart(2, '0')
 
-function Website({ project }: { project: Project }) {
+function Website({ project }: { project: WebsiteProject }) {
   const viewer = useRef<HTMLDialogElement>(null)
   const [phone, setPhone] = useState(false)
   const { id, title, url, tint, alt } = project
@@ -123,11 +124,12 @@ function Story({
 }) {
   if ('reports' in project)
     return <CampaignStory campaign={project} number={number(position)} featured={featured} />
-  const { title, sector, url, summary, product } = project
+  const { title, sector, summary, product } = project
+  const isWebsite = 'url' in project
   const Heading = featured ? 'h3' : 'h2'
   return (
     <article className="work-story">
-      <Website project={project} />
+      {isWebsite ? <Website project={project} /> : <DesignMateArt />}
       <div className="work-copy">
         <div className="work-sector">
           <span>{number(position)}</span>
@@ -135,19 +137,33 @@ function Story({
         </div>
         <Heading>{title}</Heading>
         <div className="work-tags">
-          <span>Public website</span>
+          {isWebsite ? (
+            <span>Public website</span>
+          ) : (
+            <>
+              <span>Flutter</span>
+              <span>SaaS</span>
+            </>
+          )}
+          {isWebsite && project.clientManagement && <span>{services[4].name}</span>}
           {product && <span>{product}</span>}
         </div>
         <p>{summary}</p>
-        <a
-          className="text-link"
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={'Visit website for ' + title + ' (opens in a new tab)'}
-        >
-          Visit website <ArrowUpRight />
-        </a>
+        {isWebsite ? (
+          <a
+            className="text-link"
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={'Visit website for ' + title + ' (opens in a new tab)'}
+          >
+            Visit website <ArrowUpRight />
+          </a>
+        ) : (
+          <Link className="text-link" to={enquire(services[0])}>
+            Discuss a similar app <ArrowUpRight />
+          </Link>
+        )}
       </div>
     </article>
   )
@@ -176,6 +192,10 @@ export function Projects() {
               {'reports' in p ? (
                 <span className="campaign-thumb" style={{ background: p.tint, color: p.accent }}>
                   <p.icon size={19} />
+                </span>
+              ) : !('url' in p) ? (
+                <span className="campaign-thumb" style={{ background: p.tint, color: 'white' }}>
+                  <Smartphone size={19} />
                 </span>
               ) : p.alt ? (
                 <img
@@ -214,21 +234,26 @@ const filters = [
   { slug: '', name: 'All work' },
   services[0],
   services[1],
+  services[4],
   { slug: 'website', name: 'Website only' },
   { slug: 'management-system', name: 'Management system' },
   { slug: 'android-app', name: 'Android app' },
+  { slug: 'ios-app', name: 'iOS app' },
 ]
 export function Work() {
   const [params, setParams] = useSearchParams()
   const [active, setActive] = useState(filters[0])
   // Query links and the unfiltered page share the same pre-rendered HTML.
   useLayoutEffect(() => {
-    setActive(filters.find((f) => f.slug === params.get('service')) ?? filters[0])
+    setActive(filters.find((f) => f.slug === canonicalService(params.get('service'))) ?? filters[0])
   }, [params])
   const rows = portfolio.filter((p) => {
     if (!active.slug) return true
     if ('reports' in p) return active === services[1]
-    return active === services[0] || (p.product || 'Website only') === active.name
+    if (active === services[0]) return true
+    if (!('url' in p)) return active.slug === 'ios-app' || active.slug === 'android-app'
+    if (active === services[4]) return p.clientManagement
+    return (p.product || 'Website only') === active.name
   })
   return (
     <>

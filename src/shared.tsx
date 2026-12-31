@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   ChevronDown,
   CodeXml,
+  ContactRound,
   Menu,
   X,
   Plus,
@@ -21,9 +22,10 @@ import { commonQuestions, type Questions } from './content'
 
 export const icons: Record<Slug, LucideIcon> = {
   'web-app-development': CodeXml,
-  'digital-marketing': Megaphone,
+  'performance-marketing': Megaphone,
   'ai-automation': Sparkles,
   seo: Search,
+  crm: ContactRound,
 }
 export function Brand() {
   return (

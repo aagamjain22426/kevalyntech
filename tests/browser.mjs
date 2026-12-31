@@ -15,6 +15,7 @@ import {
   enquire,
   workPath,
   campaignsPath,
+  designMatePath,
   guidePath,
 } from '../src/catalogue.ts'
 const paths = JSON.parse(await readFile('dist/routes.json', 'utf8'))
@@ -201,15 +202,49 @@ async function verify(page, baseURL) {
     await page.reload()
     await page.waitForFunction((slug) => document.querySelector('select')?.value === slug, s.slug)
   }
-  console.log('Keyboard dropdown, mobile menu and all four service selections verified after reload.')
+  assert.equal(services.length, 5)
+  assert.equal(services[1].name, 'Performance Marketing')
+  assert.equal(services[4].name, 'CRM')
+  await page.goto('/services/digital-marketing?from=bookmark')
+  await page.waitForURL(baseURL + pathFor(services[1]) + '?from=bookmark')
+  await page.goto('/contact?service=digital-marketing')
+  await page.waitForFunction(
+    (slug) => document.querySelector('select')?.value === slug,
+    services[1].slug,
+  )
+  await page.goto('/portfolio?service=digital-marketing')
+  await page.waitForFunction(() => document.querySelectorAll('.work-index article').length === 6)
+  console.log(
+    'Keyboard dropdown, mobile menu, legacy links and all five service selections verified after reload.',
+  )
   await page.goto(workPath)
   const allStories = page.locator('.work-index article')
-  assert.equal(await allStories.count(), 13)
+  assert.equal(await allStories.count(), 14)
+  assert.equal(await allStories.first().locator('h2').textContent(), 'TotalTrust Solutions')
   const stories = page.locator('.work-index article:not(.campaign-story)')
-  assert.equal(await stories.count(), 7)
+  assert.equal(await stories.count(), 8)
   for (const [i, project] of projects.entries()) {
     const row = stories.nth(i)
     assert.equal(await row.locator('h2').textContent(), project.title)
+    if (project.id === 'designmate') {
+      assert.equal(await row.locator('a').getAttribute('href'), enquire(services[0]))
+      assert.deepEqual(await row.locator('.work-tags span').allTextContents(), [
+        'Flutter',
+        'SaaS',
+        'Android & iOS app',
+      ])
+      assert.deepEqual(await row.locator('.plan-features span').allTextContents(), [
+        'Supervisors',
+        'Vendors',
+      ])
+      await row.getByRole('button', { name: 'Billing' }).click()
+      assert.deepEqual(await row.locator('.plan-features span').allTextContents(), [
+        'Quotations',
+        'Invoices',
+      ])
+      await row.getByRole('button', { name: 'Team' }).click()
+      continue
+    }
     assert.equal(await row.locator('a').getAttribute('href'), project.url)
     if (!project.alt) {
       assert.equal(await row.locator('img').count(), 0)
@@ -262,15 +297,25 @@ async function verify(page, baseURL) {
   }
   assert.equal(screenshots, 10)
   for (const [filter, count] of [
-    [services[0].name, 7],
+    [services[0].name, 8],
     [services[1].name, 6],
     ['Management system', 1],
-    ['Android app', 1],
+    [services[4].name, 1],
+    ['Android app', 2],
+    ['iOS app', 1],
     ['Website only', 5],
-    ['All work', 13],
+    ['All work', 14],
   ]) {
     await page.locator('.work-filters').getByText(filter, { exact: true }).click()
+    await page.waitForFunction(
+      (n) => document.querySelectorAll('.work-index article').length === n,
+      count,
+    )
     assert.equal(await allStories.count(), count)
+    if (filter === 'iOS app')
+      assert.equal(await allStories.first().locator('h2').textContent(), 'DesignMate')
+    if (filter === 'CRM')
+      assert.equal(await allStories.first().locator('h2').textContent(), 'TotalTrust Solutions')
   }
   await page.goto(pathFor(services[1]))
   await page.getByText('View campaigns').click()
@@ -283,6 +328,7 @@ async function verify(page, baseURL) {
   assert.equal(await allStories.count(), 6)
   assert.equal(await marketing.count(), 6)
   await page.goto('/')
+  assert.equal(await page.locator('.work-copy h3').textContent(), 'TotalTrust Solutions')
   await page.getByLabel('Previous project').click()
   assert.equal(await page.locator('.work-copy h3').textContent(), projects.at(-1).title)
   await page.getByLabel('Next project').click()
@@ -292,6 +338,8 @@ async function verify(page, baseURL) {
   assert.equal(await page.locator('.work-copy h3').textContent(), campaigns[0].title)
   await page.locator('.campaign-art').click()
   await page.getByLabel('Close campaign results').click()
+  await page.getByLabel('Show DesignMate').click()
+  assert.equal(await page.locator('.work-copy h3').textContent(), 'DesignMate')
   await page.getByLabel('Show Kashjet').click()
   assert.equal(await page.locator('.work-copy h3').textContent(), 'Kashjet')
   for (const width of [1440, 320, 390]) {
@@ -299,8 +347,23 @@ async function verify(page, baseURL) {
     await page.getByLabel('Ask Kiva').click()
     const panel = page.getByRole('dialog', { name: 'Kiva quick answers' })
     await panel.getByRole('button', { name: 'See projects' }).click()
+    await panel.getByRole('button', { name: 'DesignMate' }).click()
+    assert.equal(await panel.getByText('View DesignMate').getAttribute('href'), designMatePath)
+    await panel.getByRole('button', { name: 'See projects' }).click()
     await panel.getByRole('button', { name: 'Marketing campaigns' }).click()
     assert.equal(await panel.getByText('View campaigns').getAttribute('href'), campaignsPath)
+    await panel.getByLabel('Reset conversation').click()
+    await panel.getByRole('button', { name: 'Our services' }).click()
+    await panel.getByRole('button', { name: 'CRM', exact: true }).click()
+    assert.equal(
+      await panel.getByRole('link', { name: 'CRM', exact: true }).getAttribute('href'),
+      pathFor(services[4]),
+    )
+    await panel.getByRole('button', { name: 'Start a project' }).click()
+    assert.equal(
+      await panel.getByRole('link', { name: 'Start a project' }).getAttribute('href'),
+      enquire(services[4]),
+    )
     await panel.getByLabel('Reset conversation').click()
     await panel.getByRole('button', { name: 'Our services' }).click()
     await panel.getByRole('button', { name: services[2].name }).click()
@@ -328,7 +391,7 @@ async function verify(page, baseURL) {
     await page.goto('/')
   }
   console.log(
-    'Confirmed seven builds, six campaigns, ten reports, previews, filters, carousel, Kiva and service handover.',
+    'Confirmed eight builds, six campaigns, ten reports, previews, filters, carousel, Kiva and service handover.',
   )
   await page.goto('/contact')
   await page.getByRole('button', { name: 'Send enquiry' }).click()
@@ -374,6 +437,8 @@ async function verify(page, baseURL) {
     '/services',
     pathFor(services[0]),
     pathFor(services[1]),
+    pathFor(services[4]),
+    designMatePath,
     campaignsPath,
     workPath,
     '/about',

@@ -3,11 +3,11 @@ import { details } from './content'
 const pages: Record<string, [string, string]> = {
   '/': [
     'Digital Agency in Indore',
-    'We build websites and apps, attract leads with ads and SEO, and automate follow-ups with AI. Meet Kevalyn Tech in Indore, India.',
+    'Kevalyn Tech in Indore builds websites, apps and CRM systems, attracts customers through ads and SEO, and automates follow-ups with AI.',
   ],
   '/services': [
     'Our Services',
-    'Explore four ways to build your online presence, reach customers and keep track of new enquiries.',
+    'Explore web and app development, performance marketing, AI and automation, SEO and customer relationship management (CRM) at Kevalyn Tech.',
   ],
   '/about': [
     'About Us',
@@ -15,7 +15,7 @@ const pages: Record<string, [string, string]> = {
   ],
   [workPath]: [
     'Our Work',
-    'Explore Kevalyn Tech’s portfolio of websites, apps, business tools and six digital marketing campaigns with original Meta Ads and store reports.',
+    'Explore Kevalyn Tech’s portfolio of websites, apps, business tools and six performance marketing campaigns with original Meta Ads and store reports.',
   ],
   '/insights': [
     'Insights',

@@ -1,4 +1,4 @@
-import { business, services } from '../src/catalogue.ts'
+import { business, canonicalService, services } from '../src/catalogue.ts'
 import type { Fields } from '../src/enquiry.ts'
 
 export interface MailConfig {
@@ -10,7 +10,7 @@ export interface MailConfig {
 // The browser can never choose the sender, recipient or subject. Keep provider
 // responses and contact information out of logs and public API responses.
 export async function notify(config: MailConfig, id: string, fields: Fields) {
-  const service = services.find((s) => s.slug === fields.service)
+  const service = services.find((s) => s.slug === canonicalService(fields.service))
   if (!config.RESEND_API_KEY || !service) return false
   try {
     const response = await fetch('https://api.resend.com/emails', {

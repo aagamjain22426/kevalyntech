@@ -43,7 +43,7 @@ export const details: Record<Slug, Detail> = {
       ],
     ],
   },
-  'digital-marketing': {
+  'performance-marketing': {
     description:
       'Plan and run Google Ads and Meta Ads, then trace enquiries back to the campaigns that brought them in.',
     problem:
@@ -160,11 +160,55 @@ export const details: Record<Slug, Detail> = {
       ],
     ],
   },
+  crm: {
+    description:
+      'Keep customer details, quotes and follow-ups together in a customer relationship management (CRM) system.',
+    problem:
+      'A client calls about a quote. Who spoke to them last, what changed and when is the next call due? We set up customer relationship management (CRM) systems that put those answers in one place.',
+    deliverables: [
+      'Client profiles with contact details and conversation history',
+      'A sales pipeline from first enquiry to accepted quote',
+      'Follow-up reminders with an owner and a due date',
+      'Reports on open leads, pending quotes and overdue tasks',
+    ],
+    example: [
+      'Picking up a client conversation',
+      'A furniture buyer asks for a revised wardrobe quote. The salesperson records the change and schedules a call. When a colleague takes over, they can see the latest quote, the buyer’s notes and the promise to call on Friday.',
+    ],
+    process: [
+      [
+        'Map the handover',
+        'Follow one enquiry from the first message to the final decision. Identify who needs to see and update each detail.',
+      ],
+      [
+        'Set up the CRM',
+        'Define stages, permissions and reminders. Match fields from existing records and review duplicates before importing them.',
+      ],
+      [
+        'Test with the team',
+        'Run through a new lead, a revised quote and a missed call with the people who will use the system.',
+      ],
+    ],
+    faq: [
+      [
+        'Can we bring over our client spreadsheets?',
+        'Yes. We review the columns with you, check for duplicate contacts and test a small import before moving the remaining records.',
+      ],
+      [
+        'Can website enquiries go straight into our CRM?',
+        'Yes, when your form and CRM support a connection. We check the available integrations and test how each enquiry reaches the right person.',
+      ],
+      [
+        'Can you work with our existing CRM?',
+        'We can review your current setup, access permissions and reporting needs before recommending any changes.',
+      ],
+    ],
+  },
 }
 export const commonQuestions: Questions = [
   [
     'Which service should I start with?',
-    'Start with the point where customers get stuck. If they can’t find you, look at search or ads. If they visit without enquiring, review the page. If messages go unanswered, start with follow-up.',
+    'Start with the point where customers get stuck. If they can’t find you, look at search or ads. If they visit without enquiring, review the page. If enquiries get lost between teammates, start with CRM.',
   ],
   [
     'Can you work with our existing website and tools?',
