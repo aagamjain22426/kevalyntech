@@ -5,8 +5,9 @@
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
   "keep_vars": true,
-  // Both existing web hostnames must be proxied by Cloudflare.
+  // Keep the API on the application Worker even when the apex site redirects to www.
   "routes": [
+    { "pattern": "https://kevalyntech.com/api/*", "zone_name": "kevalyntech.com" },
     { "pattern": "www.kevalyntech.com/*", "zone_name": "kevalyntech.com" },
     { "pattern": "kevalyntech.com/*", "zone_name": "kevalyntech.com" }
   ],

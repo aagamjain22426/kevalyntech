@@ -6,6 +6,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
+    { "pattern": "https://kevalyntech.com/*", "zone_name": "kevalyntech.com" },
     { "pattern": "http://kevalyntech.com/*", "zone_name": "kevalyntech.com" },
     { "pattern": "http://www.kevalyntech.com/*", "zone_name": "kevalyntech.com" }
   ]

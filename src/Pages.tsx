@@ -61,6 +61,9 @@ export function ServicePage({ service: s }: { service: Service }) {
           <p>{problem}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2">
             <Button to={enquire(s)} />
+            {s.slug === 'web-app-development' && (
+              <TextLink to={workPath + '?service=' + s.slug}>See websites and apps</TextLink>
+            )}
             {s.slug === 'performance-marketing' && (
               <TextLink to={campaignsPath}>View campaigns</TextLink>
             )}
@@ -166,6 +169,40 @@ export function Insights() {
             Practical <em>guides.</em>
           </h1>
         </div>
+        <section className="insight-checks">
+          <h2>Where are you losing enquiries?</h2>
+          <p>
+            Pick one recent enquiry. Trace how that person found you, what they saw and who replied.
+            Start with the first step you can’t explain.
+          </p>
+          <ol>
+            <li>
+              <h3>Few people find the page</h3>
+              <p>
+                In Google Search Console, inspect the page URL. If it’s indexed, check which searches
+                show the page and compare those words with the service in your headline.
+              </p>
+              <TextLink to={pathFor(services[3])}>Explore SEO</TextLink>
+            </li>
+            <li>
+              <h3>People click but leave</h3>
+              <p>
+                Open your ad on a phone. Can you see the offer and the next step without hunting through
+                the menu? Test the form and check that the confirmation appears.
+              </p>
+              <TextLink to={campaignsPath}>See campaign results</TextLink>
+            </li>
+            <li>
+              <h3>Quotes go unanswered</h3>
+              <p>
+                Check the last five quotes you sent. For each one, find the date of the last
+                conversation, the person responsible and the next call. A missing detail tells you where
+                to start.
+              </p>
+              <TextLink to={pathFor(services[4])}>Explore CRM</TextLink>
+            </li>
+          </ol>
+        </section>
         <Link to={guidePath} className="feature-guide">
           <div className="article-art" aria-hidden="true">
             <div>

@@ -1,6 +1,6 @@
 # Kevalyn Tech — Cobalt Studio
 
-This repository supports Cloudflare Workers with static assets and D1, as well as a standalone Express and MongoDB server. Both serve the same site and share enquiry validation. The databases are independent. The Worker owns two application routes for the public website. Account secrets and DNS records stay outside Git.
+This repository supports Cloudflare Workers with static assets and D1, as well as a standalone Express and MongoDB server. Both serve the same site and share enquiry validation. The databases are independent. Cloudflare serves the main site at www.kevalyntech.com. Account secrets and DNS records stay outside Git.
 
 ## Cloudflare deployment
 
@@ -19,10 +19,18 @@ The Workers Free plan includes static asset requests and limited dynamic request
 1. Verify that the Worker preview at `https://kevalyntech.aagamjain400.workers.dev/portfolio` shows eight web and app projects, six partner campaigns and Ask Kiva. Keep the existing D1 binding. Confirm the project is linked to `aagamjain22426/kevalyntech` on `main`.
 2. Add `kevalyntech.com` to the same Cloudflare account on the Free plan. Compare the imported DNS records against the Vercel DNS zone, including subdomains, CAA, mail and verification records. Keep the existing site reachable throughout the nameserver change.
 3. In Cloudflare DNS, keep the imported web records for the apex and www and enable the orange **Proxied** cloud for each. Leave mail and other services unchanged. Worker routes match requests only for proxied hosts. There is no need to create a CNAME to workers.dev.
-4. In the Hostinger domain portfolio replace the Vercel nameservers with the exact pair Cloudflare assigns to this zone. Wait for Active in Cloudflare. Keep the previous Vercel deployment in place during propagation. For subsequent releases use the normal build and deploy commands above or `npm ci && npm run cf:live` from an authenticated CLI. Both exact routes are versioned in wrangler.jsonc and the Worker serves the pages from its own assets.
-5. Verify TLS and the homepage, portfolio and contact pages at both hostnames. Check `/api/contact` with GET for a 405 method response without storing a message. The canonical URL is `https://www.kevalyntech.com`. Only the Worker preview should receive the noindex header. Confirm delivery separately using the notification setup below.
+4. In the Hostinger domain portfolio replace the Vercel nameservers with the exact pair Cloudflare assigns to this zone. Wait for Active in Cloudflare. Keep the previous Vercel deployment in place during propagation. For subsequent releases use the normal build and deploy commands above or `npm ci && npm run cf:live` from an authenticated CLI. The app and redirect routes are versioned in wrangler.jsonc and cloudflare/https.jsonc.
+5. Verify TLS and the homepage, portfolio and contact pages. Check that the apex redirects to www. Check `/api/contact` with GET for a 405 method response without storing a message. The canonical URL is `https://www.kevalyntech.com`. Only the Worker preview should receive the noindex header. Confirm delivery separately using the notification setup below.
 
-Plain HTTP requests for the two approved website hosts use the separate `kevalyntech-https` Worker. Its two HTTP-only routes return 308 redirects that keep the path and query string. It has no access to D1 or mail settings. HTTPS continues to use the normal static asset delivery path. Deploy redirect changes with `npm run cf:https`. The normal site deploy can run independently.
+The separate `kevalyntech-https` Worker sends both HTTP hosts and public non-www HTTPS pages to `https://www.kevalyntech.com` with permanent 308 redirects. It keeps the path and query string. A more specific HTTPS route keeps apex API requests on the application Worker. The redirect Worker has no database or mail access. Deploy it with `npm run cf:https` after the app when the routes change.
+
+### Search indexing
+
+The production build generates `robots.txt`, `sitemap.xml` and pre-rendered HTML from the public routes. The sitemap uses the same indexability setting as the page metadata in `src/metadata.ts`. The draft, 404, form preselection and portfolio filter variants are excluded. Only canonical public URLs belong in submission requests.
+
+- Run `npm run seo:check` after publishing a matching build. This reads the live site, validates the sitemap and IndexNow verification file and checks each canonical page without submitting URLs.
+- Notify IndexNow participants of new or changed pages with `npm run indexnow -- /services/seo /services/crm`. With no paths, the command sends the entire public sitemap. The key file in `public/` is intentionally public. Keep it in sync with `scripts/search.mjs`. A successful response confirms receipt, and HTTP 202 means validation is pending.
+- In a verified Google Search Console property, submit `https://www.kevalyntech.com/sitemap.xml` under Sitemaps. Check URL Inspection and the Page indexing report for Google’s actual decisions. The same sitemap can be used in Bing Webmaster Tools. An accepted notification or a successful crawl does not guarantee indexing or rankings.
 
 ### Receiving new enquiries by email
 
@@ -110,7 +118,7 @@ The individual service pages are /services/web-app-development, /services/perfor
 
 ## Before launch
 
-1. Review the client names, founder and contact details, service copy and draft guide. Approve the guide and change its index settings in src/metadata.ts and scripts/prerender.mjs before including it in search. Confirm the Mahavira Systems URL and supply its public screenshot if necessary. WhatsApp remains off unless a number is confirmed.
+1. Review the client names, founder and contact details, service copy and draft guide. Once the guide is approved, remove the draft labels and the noindex flag in src/metadata.ts, then update the draft test in tests/browser.mjs. Confirm the Mahavira Systems URL and supply its public screenshot if necessary. WhatsApp remains off unless a number is confirmed.
 2. Confirm the recipient, sending domain, mailbox access and retention period. Review the visitor privacy notice and data-handling requirements before collecting live customer information. Email requires the server-side configuration above.
 3. For Cloudflare, check the D1 binding, account quotas, database access and backups. For the separate Express server, configure a production MongoDB connection with its own database name, restricted permissions, backups and TLS. NODE_ENV=production requires both MONGODB_URI and explicit comma-separated ALLOWED_ORIGINS. See .env.example. Serve the site and API together over HTTPS. Set TRUST_PROXY_HOPS only to match a trusted forwarding proxy. Use a shared rate-limit store if scaling to multiple workers. Keep credentials on the server.
 4. Test in staging with the actual proxy and a separate staging database, including actual email delivery. Check target mobile devices and browsers. Production deployment requires the owner’s approval.

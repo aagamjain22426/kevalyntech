@@ -815,6 +815,51 @@ footer a:hover,
 .small img {
   transform: rotate(102deg) var(--tilt, rotate(0deg));
 }
+.inline-link {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.insight-checks {
+  margin-top: clamp(40px, 6vw, 84px);
+  padding-bottom: 38px;
+  border-bottom: 1px solid var(--line);
+}
+.insight-checks h2 {
+  font-size: clamp(29px, 3vw, 46px);
+  text-wrap: balance;
+}
+.insight-checks > p {
+  margin-top: 16px;
+  max-width: 64ch;
+}
+.insight-checks ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 3vw, 48px);
+  margin-top: 32px;
+}
+.insight-checks li {
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding-top: 22px;
+}
+.insight-checks li p {
+  margin: 14px 0 10px;
+  line-height: 1.6;
+}
+.insight-checks a {
+  margin-top: auto;
+  color: var(--blue);
+  white-space: normal;
+}
+@media (max-width: 879px) {
+  .insight-checks ol {
+    grid-template-columns: 1fr;
+  }
+}
 .feature-guide {
   display: grid;
   grid-template-columns: 1fr 1fr;

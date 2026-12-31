@@ -1,9 +1,9 @@
 import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 import App from './App'
-import { paths, metadata } from './metadata'
-import { guidePath, business } from './catalogue'
-export { paths, guidePath, business }
+import { paths, indexablePaths, metadata } from './metadata'
+import { business } from './catalogue'
+export { paths, indexablePaths, business }
 const escape = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 export function render(path: string) {

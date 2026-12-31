@@ -69,7 +69,27 @@ async function verify(page, baseURL) {
     assert.ok(!obsolete.test(body), path)
     assert.ok(body.includes(address), 'Missing office address on ' + path)
     const schema = JSON.parse(body.match(/<script[^>]+id="schema">(.*?)<\/script>/)[1])
-    const office = schema['@graph'][0].address
+    const graph = schema['@graph']
+    const office = graph.find((item) => item['@type'] === 'LocalBusiness').address
+    const url = business.url + path
+    const webPage = graph.find((item) => item['@id'] === url + '#page')
+    assert.equal(webPage.url, url)
+    assert.equal(graph.find((item) => item['@id'] === webPage.isPartOf['@id']).name, business.name)
+    if (path !== '/') {
+      const crumbs = graph.find((item) => item['@id'] === webPage.breadcrumb['@id']).itemListElement
+      assert.equal(crumbs.at(-1).item, url)
+      assert.equal(crumbs[0].item, business.url + '/')
+    }
+    const service = services.find((s) => pathFor(s) === path)
+    if (service) {
+      const entity = graph.find((item) => item['@id'] === webPage.mainEntity['@id'])
+      assert.equal(entity.name, service.name)
+      assert.equal(entity.provider['@id'], business.url + '/#business')
+      assert.ok(body.match(/<title>(.*?)<\/title>/)[1].includes('Indore'))
+    }
+    assert.equal(body.includes('name="robots" content="noindex,follow"'), path === guidePath)
+    assert.ok(body.includes('property="og:url" content="' + url + '"'))
+    assert.equal((body.match(/rel="canonical"/g) || []).length, 1)
     assert.equal(office.postalCode, business.postalCode)
     assert.equal(office.streetAddress, business.street)
     assert.ok(body.includes('rel="canonical" href="' + business.url + path + '"'), path)

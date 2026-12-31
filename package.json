@@ -13,6 +13,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && tsc -p cloudflare/tsconfig.json",
     "test": "node --test tests/api.test.mjs",
+    "seo:check": "node scripts/search.mjs",
+    "indexnow": "node scripts/search.mjs --submit",
     "test:browser": "node tests/browser.mjs",
     "cf:dev": "npm run build && wrangler dev --local",
     "cf:live": "npm run build && wrangler deploy && npm run cf:https",
