@@ -29,3 +29,4 @@ export const address = [
 export const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address)
 export const guidePath = '/insights/google-ads-landing-page'
 export const workPath = '/portfolio'
+export const campaignsPath = workPath + '?service=' + services[1].slug

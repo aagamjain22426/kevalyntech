@@ -6,6 +6,7 @@ import {
   pathFor,
   services,
   workPath,
+  campaignsPath,
   type Service,
 } from './catalogue'
 import { projects } from './projects'
@@ -91,14 +92,26 @@ export function answer(question: string, previous?: Service): Answer {
       service,
     }
   if (
+    matches[1].test(q) &&
+    /\b(campaigns|portfolio|examples?|projects?|results?|case studies|reports?|past work)\b|प्रोजेक्ट/.test(
+      q,
+    )
+  )
+    return {
+      text: 'Explore six campaigns by Kevalyn partner Akatva Jain. The reports cover product sales, course enquiries, real estate leads and food subscriptions.',
+      link: ['View campaigns', campaignsPath],
+      service: services[1],
+      choices: ['Start a project', 'Talk to the team'],
+    }
+  if (
     /\b(projects?|portfolio|clients?|examples?|samples?|past work|previous work|case studies|kaam dikhao|show me your work)\b|प्रोजेक्ट|काम दिखा/.test(
       q,
     )
   )
     return {
-      text: 'See the websites behind Careerly, Kashjet and more. We also built a management system for TotalTrust and an Android app for P&S.',
+      text: 'Explore our websites, the TotalTrust management system, the P&S Android app and marketing campaigns by Kevalyn partner Akatva Jain.',
       link: ['Browse all projects', workPath],
-      choices: ['TotalTrust Solutions', 'P&S', 'Careerly', 'Start a project'],
+      choices: ['Marketing campaigns', 'TotalTrust Solutions', 'P&S', 'Careerly', 'Start a project'],
     }
   if (/\b(indore|city|india|remote|outside)\b|इंदौर/.test(q))
     return {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile, mkdir } from 'node:fs/promises'
 import { AxeBuilder } from '@axe-core/playwright'
+import { campaigns } from '../src/campaigns.ts'
 import { projects } from '../src/projects.ts'
 import { testimonials } from '../src/testimonials.ts'
 import { withBuild } from './fixture.mjs'
@@ -13,6 +14,7 @@ import {
   pathFor,
   enquire,
   workPath,
+  campaignsPath,
   guidePath,
 } from '../src/catalogue.ts'
 const paths = JSON.parse(await readFile('dist/routes.json', 'utf8'))
@@ -29,6 +31,23 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const save = async (key, fields) => {
   await wait(250)
   return db.save(key, fields)
+}
+async function scanAccessibility(page, path) {
+  // Measure text contrast once the entrance fades have finished.
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime < Infinity)
+        .map((animation) => animation.finished),
+    )
+  })
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  for (const v of violations)
+    checks.push('axe ' + path + ' ' + v.id + ' ' + v.nodes.map((n) => n.target).slice(0, 4))
 }
 async function verify(page, baseURL) {
   const titles = new Set(),
@@ -184,7 +203,9 @@ async function verify(page, baseURL) {
   }
   console.log('Keyboard dropdown, mobile menu and all four service selections verified after reload.')
   await page.goto(workPath)
-  const stories = page.locator('.work-index article')
+  const allStories = page.locator('.work-index article')
+  assert.equal(await allStories.count(), 13)
+  const stories = page.locator('.work-index article:not(.campaign-story)')
   assert.equal(await stories.count(), 7)
   for (const [i, project] of projects.entries()) {
     const row = stories.nth(i)
@@ -205,27 +226,81 @@ async function verify(page, baseURL) {
     await page.keyboard.press('Escape')
     await viewer.waitFor({ state: 'hidden' })
   }
+  const marketing = page.locator('.work-index .campaign-story')
+  assert.equal(await marketing.count(), 6)
+  let screenshots = 0
+  for (const [i, campaign] of campaigns.entries()) {
+    const row = marketing.nth(i)
+    assert.equal(await row.locator('h2').textContent(), campaign.title)
+    assert.match(await row.locator('.campaign-credit').textContent(), /Akatva Jain, Kevalyn partner/)
+    await row.locator('.text-link').click()
+    const dialog = page.getByRole('dialog')
+    for (const report of campaign.reports) {
+      if (report.label === 'Store') await dialog.getByRole('button', { name: 'Store' }).click()
+      assert.deepEqual(
+        await dialog.locator('dd').allTextContents(),
+        report.metrics.map(([value]) => value),
+      )
+      assert.deepEqual(
+        await dialog.locator('dt').allTextContents(),
+        report.metrics.map(([, label]) => label),
+      )
+      const path =
+        '/work/reports/' + campaign.id + (report.label === 'Store' ? '-store' : '-meta') + '.png'
+      assert.equal(await dialog.locator('a').getAttribute('href'), path)
+      assert.equal(await dialog.locator('img').getAttribute('src'), path)
+      await dialog.locator('img').evaluate((img) => img.decode())
+      assert.ok(await dialog.locator('img').evaluate((img) => img.naturalWidth > 1500))
+      assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth))
+      screenshots++
+    }
+    if (i === 0) await scanAccessibility(page, 'campaign dialog')
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    assert.ok(await row.locator('.text-link').evaluate((el) => document.activeElement === el))
+  }
+  assert.equal(screenshots, 10)
   for (const [filter, count] of [
+    [services[0].name, 7],
+    [services[1].name, 6],
     ['Management system', 1],
     ['Android app', 1],
     ['Website only', 5],
-    ['All work', 7],
+    ['All work', 13],
   ]) {
     await page.locator('.work-filters').getByText(filter, { exact: true }).click()
-    assert.equal(await stories.count(), count)
+    assert.equal(await allStories.count(), count)
   }
+  await page.goto(pathFor(services[1]))
+  await page.getByText('View campaigns').click()
+  await page.waitForURL(baseURL + campaignsPath)
+  await page.reload()
+  await page
+    .locator('.work-page > .work-filters [aria-pressed=true]')
+    .filter({ hasText: services[1].name })
+    .waitFor()
+  assert.equal(await allStories.count(), 6)
+  assert.equal(await marketing.count(), 6)
   await page.goto('/')
   await page.getByLabel('Previous project').click()
   assert.equal(await page.locator('.work-copy h3').textContent(), projects.at(-1).title)
   await page.getByLabel('Next project').click()
   assert.equal(await page.locator('.work-copy h3').textContent(), projects[0].title)
   await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByLabel('Next project').click()
+  assert.equal(await page.locator('.work-copy h3').textContent(), campaigns[0].title)
+  await page.locator('.campaign-art').click()
+  await page.getByLabel('Close campaign results').click()
   await page.getByLabel('Show Kashjet').click()
   assert.equal(await page.locator('.work-copy h3').textContent(), 'Kashjet')
   for (const width of [1440, 320, 390]) {
     await page.setViewportSize({ width, height: width === 320 ? 650 : 850 })
     await page.getByLabel('Ask Kiva').click()
     const panel = page.getByRole('dialog', { name: 'Kiva quick answers' })
+    await panel.getByRole('button', { name: 'See projects' }).click()
+    await panel.getByRole('button', { name: 'Marketing campaigns' }).click()
+    assert.equal(await panel.getByText('View campaigns').getAttribute('href'), campaignsPath)
+    await panel.getByLabel('Reset conversation').click()
     await panel.getByRole('button', { name: 'Our services' }).click()
     await panel.getByRole('button', { name: services[2].name }).click()
     await panel.getByRole('button', { name: 'Cost & timing' }).click()
@@ -252,7 +327,7 @@ async function verify(page, baseURL) {
     await page.goto('/')
   }
   console.log(
-    'Confirmed seven projects, full-size previews, filters, carousel, Kiva and service handover.',
+    'Confirmed seven builds, six campaigns, ten reports, previews, filters, carousel, Kiva and service handover.',
   )
   await page.goto('/contact')
   await page.getByRole('button', { name: 'Send enquiry' }).click()
@@ -297,6 +372,8 @@ async function verify(page, baseURL) {
     '/contact',
     '/services',
     pathFor(services[0]),
+    pathFor(services[1]),
+    campaignsPath,
     workPath,
     '/about',
     '/insights',
@@ -304,11 +381,7 @@ async function verify(page, baseURL) {
     '/missing',
   ]) {
     await page.goto(path)
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze()
-    for (const v of violations)
-      checks.push('axe ' + path + ' ' + v.id + ' ' + v.nodes.map((n) => n.target).slice(0, 4))
+    await scanAccessibility(page, path)
   }
   console.log('Reduced motion and axe scans completed.')
   assert.deepEqual([...new Set(checks)], [])

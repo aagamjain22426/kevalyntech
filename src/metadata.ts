@@ -15,7 +15,7 @@ const pages: Record<string, [string, string]> = {
   ],
   [workPath]: [
     'Our Work',
-    'Explore seven client projects by Kevalyn Tech, from Careerly’s recruitment website to TotalTrust’s management system and the P&S Android app.',
+    'Explore websites, apps and business tools by Kevalyn Tech and six independent marketing campaigns by partner Akatva Jain, with Meta Ads and store reports.',
   ],
   '/insights': [
     'Insights',

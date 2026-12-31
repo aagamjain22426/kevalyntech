@@ -1,6 +1,14 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
-import { services, pathFor, enquire, guidePath, business, type Service } from './catalogue'
+import {
+  services,
+  pathFor,
+  enquire,
+  campaignsPath,
+  guidePath,
+  business,
+  type Service,
+} from './catalogue'
 import { details, guide } from './content'
 import { Eyebrow, Invite, Faq, icons, Button, TextLink, Sculpture, ServiceStrip } from './shared'
 
@@ -50,7 +58,10 @@ export function ServicePage({ service: s }: { service: Service }) {
             {parts.slice(0, -1).join(' ')} <em>{parts.at(-1)}</em>
           </h1>
           <p>{problem}</p>
-          <Button to={enquire(s)} />
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2">
+            <Button to={enquire(s)} />
+            {s.slug === 'digital-marketing' && <TextLink to={campaignsPath}>View campaigns</TextLink>}
+          </div>
         </div>
         <div className="delivery">
           <h2>What we deliver</h2>

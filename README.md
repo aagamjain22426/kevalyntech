@@ -16,7 +16,7 @@ The Workers Free plan includes static asset requests and limited dynamic request
 
 ### Connect kevalyntech.com and www.kevalyntech.com
 
-1. Verify that the Worker preview at `https://kevalyntech.aagamjain400.workers.dev/portfolio` shows all seven client projects and Ask Kiva. Keep the existing D1 binding. Confirm the project is linked to `aagamjain22426/kevalyntech` on `main`.
+1. Verify that the Worker preview at `https://kevalyntech.aagamjain400.workers.dev/portfolio` shows seven web and app projects, six partner campaigns and Ask Kiva. Keep the existing D1 binding. Confirm the project is linked to `aagamjain22426/kevalyntech` on `main`.
 2. Add `kevalyntech.com` to the same Cloudflare account on the Free plan. Compare the imported DNS records against the Vercel DNS zone, including subdomains, CAA, mail and verification records. Keep the existing site reachable throughout the nameserver change.
 3. In Cloudflare DNS, keep the imported web records for the apex and www and enable the orange **Proxied** cloud for each. Leave mail and other services unchanged. Worker routes match requests only for proxied hosts. There is no need to create a CNAME to workers.dev.
 4. In the Hostinger domain portfolio replace the Vercel nameservers with the exact pair Cloudflare assigns to this zone. Wait for Active in Cloudflare. Keep the previous Vercel deployment in place during propagation. For subsequent releases use the normal build and deploy commands above or `npm ci && npm run cf:live` from an authenticated CLI. Both exact routes are versioned in wrangler.jsonc and the Worker serves the pages from its own assets.
@@ -91,18 +91,19 @@ The prior homepage centred a generic headline over a dark gradient, foregrounded
 | / | Home |
 | /about | About |
 | /services | Services overview |
-| /portfolio | Our Work with filters by delivered product |
+| /portfolio | Our Work with service and product filters |
 | /contact | Contact with optional service query |
 | /technologies | Retired with 404, no equivalent |
 | /careers | Retired with 404, no equivalent |
 
-The individual service pages are /services/web-app-development, /services/digital-marketing, /services/ai-automation and /services/seo. The new Insights section is at /insights. No approved articles were available. The draft at /insights/google-ads-landing-page is marked noindex and excluded from the sitemap until approved. The seven client stories and links are maintained in src/projects.ts. They cover Web & App Development. Filters distinguish websites, the management system and the Android app. Kiva uses local answers and service links from src/answers.ts. It keeps up to 20 exchanges in page memory and sends no chat text to a server.
+The individual service pages are /services/web-app-development, /services/digital-marketing, /services/ai-automation and /services/seo. The new Insights section is at /insights. No approved articles were available. The draft at /insights/google-ads-landing-page is marked noindex and excluded from the sitemap until approved. The seven web and app projects are maintained in src/projects.ts. The six independent campaigns by Kevalyn partner Akatva Jain are in src/campaigns.ts. The homepage features both sets. The portfolio supports service and product filters, including a direct link at /portfolio?service=digital-marketing. Kiva uses local answers and service links from src/answers.ts. It keeps up to 20 exchanges in page memory and sends no chat text to a server.
 
 ## Media sources
 
 - The official logo is the unchanged PNG from [Kevalyn Tech](https://www.kevalyntech.com/logo.png). The website header pairs it with the company name. The phone and email in the former footer and contact page agreed. No WhatsApp number was identified.
 - The continuous loop is an original Blender Cycles render, exported as two transparent WebPs. No 3D engine is required in the browser. To recreate the images, run `blender -b -t 2 -P art/sculpture.py -- 1660 56 20 -13 -10 157` with Blender 4.3, then `node art/optimize.mjs` before the next build.
-- The portfolio uses local WebP captures of the public desktop and mobile websites linked from each project. No internal tool, Android screen or private customer data is shown. Mahavira Systems uses an explicitly labelled computer illustration while a working public screenshot is unavailable. To add a verified preview, place mahavira.webp, mahavira-mobile.webp and mahavira-thumb.webp in public/work, with dimensions matching the other projects, and add an accurate alt description to its entry in src/projects.ts.
+- Marketing projects use ten original screenshots from [Akatva Jain’s portfolio](https://confident-products-033593.framer.app/performance-marketing-portfolio) under public/work/reports. Keep the partner credit and use each report’s own totals. The footwear Meta report shows 3.48× return on ad spend. Store reports include every channel and use their own date range.
+- Web projects use local WebP captures of the public desktop and mobile websites linked from each project. No internal tool, Android screen or private customer data is shown. Mahavira Systems uses an explicitly labelled computer illustration while a working public screenshot is unavailable. To add a verified preview, place mahavira.webp, mahavira-mobile.webp and mahavira-thumb.webp in public/work, with dimensions matching the other projects, and add an accurate alt description to its entry in src/projects.ts.
 - The illustrative workflow uses a [kitchen photograph](https://images.unsplash.com/photo-1556912172-45b7abe8b7e1) under the [Unsplash License](https://unsplash.com/license).
 - Fontsource packages provide the locally bundled Latin variable fonts. The visual reference supplied in the brief was used only as design direction.
 

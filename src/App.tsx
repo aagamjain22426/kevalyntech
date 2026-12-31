@@ -28,7 +28,7 @@ export default function App() {
       target?.scrollIntoView({
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       })
-    } else if (!first.current) {
+    } else if (!first.current && !location.state?.workFilter) {
       document.getElementById('main')?.focus({ preventScroll: true })
       window.scrollTo(0, 0)
     }

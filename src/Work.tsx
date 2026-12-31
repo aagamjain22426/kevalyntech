@@ -1,10 +1,19 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, Monitor, Smartphone, X } from 'lucide-react'
 import { projects, type Project } from './projects'
+import { useSearchParams } from 'react-router-dom'
+import { campaigns, type Campaign } from './campaigns'
+import { CampaignStory } from './CampaignStory'
 import { services } from './catalogue'
 import { Eyebrow, Invite } from './shared'
 import { useCarousel } from './useCarousel'
 import './work.css'
+
+const portfolio: (Project | Campaign)[] = []
+for (let i = 0; i < Math.max(projects.length, campaigns.length); i++) {
+  if (projects[i]) portfolio.push(projects[i])
+  if (campaigns[i]) portfolio.push(campaigns[i])
+}
 
 const number = (n: number) => String(n).padStart(2, '0')
 
@@ -103,7 +112,17 @@ function Website({ project }: { project: Project }) {
   )
 }
 
-function Story({ project, featured = false }: { project: Project; featured?: boolean }) {
+function Story({
+  project,
+  position,
+  featured = false,
+}: {
+  project: Project | Campaign
+  position: number
+  featured?: boolean
+}) {
+  if ('reports' in project)
+    return <CampaignStory campaign={project} number={number(position)} featured={featured} />
   const { title, sector, url, summary, product } = project
   const Heading = featured ? 'h3' : 'h2'
   return (
@@ -111,7 +130,7 @@ function Story({ project, featured = false }: { project: Project; featured?: boo
       <Website project={project} />
       <div className="work-copy">
         <div className="work-sector">
-          <span>{number(projects.indexOf(project) + 1)}</span>
+          <span>{number(position)}</span>
           {sector}
         </div>
         <Heading>{title}</Heading>
@@ -135,8 +154,8 @@ function Story({ project, featured = false }: { project: Project; featured?: boo
 }
 
 export function Projects() {
-  const { index, select, move, swipe } = useCarousel(projects.length)
-  const project = projects[index]
+  const { index, select, move, swipe } = useCarousel(portfolio.length)
+  const project = portfolio[index]
   return (
     <div
       className="work-reel"
@@ -146,7 +165,7 @@ export function Projects() {
     >
       <div className="work-controls">
         <div className="work-thumbs" role="group" aria-label="Choose a project">
-          {projects.map((p, i) => (
+          {portfolio.map((p, i) => (
             <button
               key={p.id}
               title={p.title}
@@ -154,7 +173,11 @@ export function Projects() {
               aria-pressed={i === index}
               onClick={() => select(i)}
             >
-              {p.alt ? (
+              {'reports' in p ? (
+                <span className="campaign-thumb" style={{ background: p.tint, color: p.accent }}>
+                  <p.icon size={19} />
+                </span>
+              ) : p.alt ? (
                 <img
                   src={'/work/' + p.id + '-thumb.webp'}
                   width="200"
@@ -173,7 +196,7 @@ export function Projects() {
             <ArrowLeft size={20} />
           </button>
           <span>
-            {number(index + 1)} <span>/ {number(projects.length)}</span>
+            {number(index + 1)} <span>/ {number(portfolio.length)}</span>
           </span>
           <button aria-label="Next project" onClick={() => move(1)}>
             <ArrowRight size={20} />
@@ -181,45 +204,66 @@ export function Projects() {
         </div>
       </div>
       <div aria-live="polite" aria-atomic="true" {...swipe}>
-        <Story key={project.id} project={project} featured />
+        <Story key={project.id} project={project} position={index + 1} featured />
       </div>
     </div>
   )
 }
 
-const filters = ['All work', 'Website only', 'Management system', 'Android app']
+const filters = [
+  { slug: '', name: 'All work' },
+  services[0],
+  services[1],
+  { slug: 'website', name: 'Website only' },
+  { slug: 'management-system', name: 'Management system' },
+  { slug: 'android-app', name: 'Android app' },
+]
 export function Work() {
+  const [params, setParams] = useSearchParams()
   const [active, setActive] = useState(filters[0])
-  const rows = projects.filter((p) => active === filters[0] || (p.product || filters[1]) === active)
+  // Query links and the unfiltered page share the same pre-rendered HTML.
+  useLayoutEffect(() => {
+    setActive(filters.find((f) => f.slug === params.get('service')) ?? filters[0])
+  }, [params])
+  const rows = portfolio.filter((p) => {
+    if (!active.slug) return true
+    if ('reports' in p) return active === services[1]
+    return active === services[0] || (p.product || 'Website only') === active.name
+  })
   return (
     <>
       <section className="wrap work-page">
         <div className="page-heading section-heading">
           <div>
-            <Eyebrow>Client projects</Eyebrow>
+            <Eyebrow>Portfolio</Eyebrow>
             <h1>
               Our <em>work.</em>
             </h1>
           </div>
           <p>
-            Explore the websites our clients share with the world and the tools we built for the people
-            behind them.
+            Explore Kevalyn’s websites, apps and business tools alongside independent marketing campaigns
+            by our partner Akatva Jain.
           </p>
         </div>
-        <div
-          className="work-filters"
-          role="group"
-          aria-label={'Filter ' + services[0].name + ' projects by scope'}
-        >
-          {filters.map((label) => (
-            <button key={label} aria-pressed={active === label} onClick={() => setActive(label)}>
-              {label}
+        <div className="work-filters" role="group" aria-label="Filter projects by service or scope">
+          {filters.map((filter) => (
+            <button
+              key={filter.slug}
+              aria-pressed={active === filter}
+              onClick={() => {
+                const next = new URLSearchParams(params)
+                if (filter.slug) next.set('service', filter.slug)
+                else next.delete('service')
+                setParams(next, { replace: true, state: { workFilter: true } })
+              }}
+            >
+              {filter.name}
             </button>
           ))}
         </div>
         <div className="work-index" aria-live="polite">
-          {rows.map((p) => (
-            <Story key={p.id} project={p} />
+          {rows.map((p, i) => (
+            <Story key={p.id} project={p} position={i + 1} />
           ))}
         </div>
       </section>

@@ -128,7 +128,7 @@ export function Home() {
         <div className="wrap">
           <div className="section-heading">
             <div>
-              <Eyebrow>Client projects</Eyebrow>
+              <Eyebrow>Portfolio</Eyebrow>
               <h2>
                 Selected <em>work.</em>
               </h2>
