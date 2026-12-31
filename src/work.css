@@ -429,15 +429,6 @@ body:has(dialog[open]) {
     transform: translateY(-2.2%) scale(1.025);
   }
 }
-.campaign-credit {
-  font-size: 14px;
-  color: var(--copy);
-  margin: 12px 0 6px;
-}
-.campaign-credit strong {
-  font-weight: 650;
-  color: var(--ink);
-}
 .campaign-story .text-link {
   color: var(--blue);
 }

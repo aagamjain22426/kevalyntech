@@ -62,9 +62,6 @@ export function CampaignStory({
           <span>{campaign.focus}</span>
         </div>
         <p>{campaign.summary}</p>
-        <div className="campaign-credit">
-          Independent work by <strong>Akatva Jain</strong>, Kevalyn partner
-        </div>
         <button className="text-link" aria-haspopup="dialog" onClick={openReports}>
           {store ? 'View campaign reports' : 'View campaign report'} <ArrowRight />
         </button>

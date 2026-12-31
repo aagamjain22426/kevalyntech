@@ -74,7 +74,7 @@ export const campaigns: Campaign[] = [
     sector: 'Direct to consumer',
     focus: 'Seasonal sales',
     summary:
-      'Which ads should run when a seasonal sale opens? For this maternity label, Akatva tested different ad concepts and paired the strongest ones with the product catalogue in Meta Advantage+ shopping campaigns.',
+      'Which ads should run when a seasonal sale opens? Creative testing helped this maternity label choose the ads to pair with its product catalogue in Meta Advantage+ shopping campaigns.',
     icon: Baby,
     tint: '#f7dce6',
     accent: '#852454',
@@ -86,7 +86,7 @@ export const campaigns: Campaign[] = [
     sector: 'Fashion retail',
     focus: 'Customer retention',
     summary:
-      'Akatva helped launch a clothing label from scratch. Creator partnerships introduced the collection, Shopify handled orders and WhatsApp gave the brand a way to reach past buyers again.',
+      'A new clothing label needed a way to find its first customers and bring them back. Creators introduced the collection, Shopify handled orders and WhatsApp kept the brand in touch with past buyers.',
     icon: ShoppingBag,
     tint: '#d9e7ff',
     accent: '#1c429f',
@@ -98,7 +98,7 @@ export const campaigns: Campaign[] = [
     sector: 'Online education',
     focus: 'Lead generation',
     summary:
-      'A creator with over two million followers needed a way to follow up with prospective students. A course page collected enquiries from Meta ads in one customer database. Akatva trained the sales team to guide students through enrolment on WhatsApp.',
+      'A creator with over two million followers needed a way to follow up with prospective students. A course page collected enquiries from Meta ads in one customer database. The sales team learned how to guide prospective students through enrolment on WhatsApp.',
     icon: GraduationCap,
     tint: '#e2dbff',
     accent: '#5735a9',
@@ -110,7 +110,7 @@ export const campaigns: Campaign[] = [
     sector: 'Property',
     focus: 'Lead generation',
     summary:
-      'Some homebuyers prefer filling in a form. Others want to ask an agent a question right away. Akatva developed the brand identity and ad content, then helped the sales team handle both form enquiries and WhatsApp conversations.',
+      'Some homebuyers prefer filling in a form. Others want to ask an agent a question right away. The campaign paired a new brand identity and property ads with sales training for both form enquiries and WhatsApp conversations.',
     icon: Building2,
     tint: '#d0ede7',
     accent: '#126050',
@@ -122,7 +122,7 @@ export const campaigns: Campaign[] = [
     sector: 'Fashion retail',
     focus: 'Creator partnerships',
     summary:
-      'From a creator’s first post to a catalogue ad, each appearance had to feel like the same premium shoe brand. Akatva coordinated creator partnerships, social content and Meta ads across 201 campaigns.',
+      'From a creator’s first post to a catalogue ad, each appearance had to feel like the same premium shoe brand. A single creative direction connected creator partnerships and social content across 201 Meta campaigns.',
     icon: Footprints,
     tint: '#fbe1c8',
     accent: '#894119',
@@ -134,7 +134,7 @@ export const campaigns: Campaign[] = [
     sector: 'Canada & USA',
     focus: 'International growth',
     summary:
-      'This food subscription service wanted to reach customers on both sides of the US–Canada border. Akatva adapted Meta ads for each country and worked with local creators to introduce the subscription to their audiences.',
+      'This food subscription service wanted to reach customers on both sides of the US–Canada border. Each market had its own Meta ads, and local creators introduced the subscription to their audiences.',
     icon: Utensils,
     tint: '#e6efc7',
     accent: '#425c15',

@@ -232,7 +232,8 @@ async function verify(page, baseURL) {
   for (const [i, campaign] of campaigns.entries()) {
     const row = marketing.nth(i)
     assert.equal(await row.locator('h2').textContent(), campaign.title)
-    assert.match(await row.locator('.campaign-credit').textContent(), /Akatva Jain, Kevalyn partner/)
+    assert.equal(await row.locator('.work-copy p').textContent(), campaign.summary)
+    assert.equal(await row.locator('.campaign-credit').count(), 0)
     await row.locator('.text-link').click()
     const dialog = page.getByRole('dialog')
     for (const report of campaign.reports) {

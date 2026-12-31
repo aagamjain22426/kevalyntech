@@ -241,8 +241,8 @@ export function Work() {
             </h1>
           </div>
           <p>
-            Explore Kevalyn’s websites, apps and business tools alongside independent marketing campaigns
-            by our partner Akatva Jain.
+            Explore websites, apps and business tools, or open the campaign reports to see how ads
+            translated into purchases and enquiries.
           </p>
         </div>
         <div className="work-filters" role="group" aria-label="Filter projects by service or scope">

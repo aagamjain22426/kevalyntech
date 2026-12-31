@@ -15,7 +15,7 @@ const pages: Record<string, [string, string]> = {
   ],
   [workPath]: [
     'Our Work',
-    'Explore websites, apps and business tools by Kevalyn Tech and six independent marketing campaigns by partner Akatva Jain, with Meta Ads and store reports.',
+    'Explore Kevalyn Tech’s portfolio of websites, apps, business tools and six digital marketing campaigns with original Meta Ads and store reports.',
   ],
   '/insights': [
     'Insights',

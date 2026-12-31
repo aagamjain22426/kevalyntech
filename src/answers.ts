@@ -98,7 +98,7 @@ export function answer(question: string, previous?: Service): Answer {
     )
   )
     return {
-      text: 'Explore six campaigns by Kevalyn partner Akatva Jain. The reports cover product sales, course enquiries, real estate leads and food subscriptions.',
+      text: 'Explore six marketing campaigns across fashion, education, real estate and food subscriptions. Open each report to see purchases, leads and ad costs.',
       link: ['View campaigns', campaignsPath],
       service: services[1],
       choices: ['Start a project', 'Talk to the team'],
@@ -109,7 +109,7 @@ export function answer(question: string, previous?: Service): Answer {
     )
   )
     return {
-      text: 'Explore our websites, the TotalTrust management system, the P&S Android app and marketing campaigns by Kevalyn partner Akatva Jain.',
+      text: 'Explore Kevalyn’s portfolio, from the TotalTrust management system and P&S Android app to websites and digital marketing campaigns.',
       link: ['Browse all projects', workPath],
       choices: ['Marketing campaigns', 'TotalTrust Solutions', 'P&S', 'Careerly', 'Start a project'],
     }
