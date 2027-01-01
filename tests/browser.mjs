@@ -74,6 +74,8 @@ async function verify(page, baseURL) {
       for (const item of developerProjects) assert.ok(body.includes(item.title), item.title)
     }
     assert.ok(body.includes(address), 'Missing office address on ' + path)
+    assert.ok(body.includes('104, Ratanlok Colony, Near Medanta Hospital, Vijaynagar'))
+    assert.ok(!/Sahyog Apartment|452016/.test(body))
     const schema = JSON.parse(body.match(/<script[^>]+id="schema">(.*?)<\/script>/)[1])
     const graph = schema['@graph']
     const office = graph.find((item) => item['@type'] === 'LocalBusiness').address
@@ -269,23 +271,20 @@ async function verify(page, baseURL) {
         'SaaS',
         'Android & iOS app',
       ])
-      assert.deepEqual(await row.locator('.plan-features span').allTextContents(), [
-        'Supervisors',
-        'Vendors',
-      ])
-      await row.getByRole('button', { name: 'Billing' }).click()
-      assert.deepEqual(await row.locator('.plan-features span').allTextContents(), [
-        'Quotations',
-        'Invoices',
-      ])
-      await row.getByRole('button', { name: 'Team' }).click()
+      const phone = row.locator('.dm-device')
+      assert.equal(await phone.locator('strong').textContent(), 'Studio overview')
+      await row.getByRole('button', { name: 'Team', exact: true }).click()
+      assert.deepEqual(await phone.locator('.dm-lines b').allTextContents(), ['Supervisors', 'Vendors'])
+      await phone.click()
+      const app = row.getByRole('dialog')
+      await app.getByRole('button', { name: 'Billing', exact: true }).click()
+      assert.deepEqual(await app.locator('.dm-lines b').allTextContents(), ['Quotations', 'Invoices'])
+      await app.getByLabel('Close DesignMate preview').click()
+      await row.getByRole('button', { name: 'Home', exact: true }).click()
       continue
     }
     assert.equal(await row.locator('a').getAttribute('href'), project.url)
-    if (!project.alt) {
-      assert.equal(await row.locator('img').count(), 0)
-      continue
-    }
+    if (project.id === 'mahavira') assert.equal(project.url, 'https://mahavirasystems.netlify.app/')
     await row.getByRole('button', { name: /Enlarge website/ }).click()
     const viewer = page.getByRole('dialog')
     await viewer.getByLabel('Mobile website').click()
@@ -402,8 +401,14 @@ async function verify(page, baseURL) {
   assert.equal(await allStories.count(), 6)
   assert.equal(await marketing.count(), 6)
   await page.goto('/')
-  await page.locator('.gallery-link').click()
-  await page.waitForURL(baseURL + developerPath)
+  const browse = page.locator('.gallery-link')
+  assert.equal((await browse.textContent()).trim(), 'Explore all 35 projects')
+  await browse.click()
+  await page.waitForURL(baseURL + workPath)
+  await allStories.first().waitFor()
+  await cards.first().waitFor()
+  assert.equal((await allStories.count()) + (await cards.count()), 35)
+  await page.goto(developerPath)
   await page.reload()
   await page
     .locator('.work-page > .work-filters [aria-pressed=true]')

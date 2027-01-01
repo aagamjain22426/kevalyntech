@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { ArrowUpRight, Check, Plus, Search, MousePointerClick, BellRing } from 'lucide-react'
 import { workPath } from './catalogue'
 import { Eyebrow, Button, Faq, Invite, TextLink, ServiceStrip, Sculpture } from './shared'
-import { Projects } from './Work'
-import { GalleryLink } from './ProjectGallery'
+import { GalleryLink, Projects } from './Work'
 import { Testimonials } from './Testimonials'
 
 const stages = [

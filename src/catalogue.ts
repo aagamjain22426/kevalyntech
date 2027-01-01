@@ -17,10 +17,10 @@ export const business = {
   url: 'https://www.kevalyntech.com',
   email: 'kevalyntech@outlook.com',
   phone: '+91 9977071458',
-  street: '302, Sahyog Apartment B, Sainath Colony, Goyal Nagar',
+  street: '104, Ratanlok Colony, Near Medanta Hospital, Vijaynagar',
   city: 'Indore',
   region: 'Madhya Pradesh',
-  postalCode: '452016',
+  postalCode: '452010',
   country: 'India',
   founder: 'Aagam Jain',
 }
