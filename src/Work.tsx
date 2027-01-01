@@ -6,17 +6,36 @@ import { campaigns, type Campaign } from './campaigns'
 import { DesignMateArt } from './DesignMateArt'
 import { CampaignStory } from './CampaignStory'
 import { canonicalService, developerFilter, enquire, services } from './catalogue'
-import { developerProjects } from './developerProjects'
-import { ProjectGallery } from './ProjectGallery'
+import { developerProjects, type DeveloperProject } from './developerProjects'
+import { DeveloperStory, ProjectGallery } from './ProjectGallery'
 import { Eyebrow, Invite } from './shared'
 import { useCarousel } from './useCarousel'
 import './work.css'
 
-const portfolio: (Project | Campaign)[] = []
+type WorkItem = Project | DeveloperProject | Campaign
+
+// Keep the homepage editorial. Adding a new project never adds a slide automatically.
+const selection = [
+  { id: 'totaltrust', label: 'TotalTrust' },
+  { id: 'local-rag', label: 'Local RAG' },
+  { id: 'designmate', label: 'DesignMate' },
+  { id: 'movie-recommendation', label: 'CineMatch AI' },
+  { id: 'golden-brick-crm', label: 'Golden Brick' },
+  { id: 'mindbridge', label: 'MindBridge' },
+]
+const builds = [...projects, ...developerProjects]
+const selected = selection.map(({ id }) => {
+  const project = builds.find((item) => item.id === id)
+  if (!project) throw new Error('Missing selected project ' + id)
+  return project
+})
+const selectedIds = new Set(selection.map(({ id }) => id))
+const portfolio: WorkItem[] = [...selected]
 for (let i = 0; i < Math.max(projects.length, campaigns.length); i++) {
-  if (projects[i]) portfolio.push(projects[i])
+  if (projects[i] && !selectedIds.has(projects[i].id)) portfolio.push(projects[i])
   if (campaigns[i]) portfolio.push(campaigns[i])
 }
+portfolio.push(...developerProjects.filter((p) => !selectedIds.has(p.id)))
 
 const number = (n: number) => String(n).padStart(2, '0')
 
@@ -120,12 +139,14 @@ function Story({
   position,
   featured = false,
 }: {
-  project: Project | Campaign
+  project: WorkItem
   position: number
   featured?: boolean
 }) {
   if ('reports' in project)
     return <CampaignStory campaign={project} number={number(position)} featured={featured} />
+  if ('category' in project)
+    return <DeveloperStory project={project} number={number(position)} featured={featured} />
   const { title, sector, summary, product } = project
   const isWebsite = 'url' in project
   const Heading = featured ? 'h3' : 'h2'
@@ -172,8 +193,8 @@ function Story({
 }
 
 export function Projects() {
-  const { index, select, move, swipe } = useCarousel(portfolio.length)
-  const project = portfolio[index]
+  const { index, select, move, swipe } = useCarousel(selected.length)
+  const project = selected[index]
   return (
     <div
       className="work-reel"
@@ -182,34 +203,16 @@ export function Projects() {
       aria-roledescription="carousel"
     >
       <div className="work-controls">
-        <div className="work-thumbs" role="group" aria-label="Choose a project">
-          {portfolio.map((p, i) => (
+        <div className="work-choices" role="group" aria-label="Choose a project">
+          {selected.map((p, i) => (
             <button
               key={p.id}
               title={p.title}
-              aria-label={'Show ' + p.title}
+              aria-label={'Show ' + selection[i].label}
               aria-pressed={i === index}
               onClick={() => select(i)}
             >
-              {'reports' in p ? (
-                <span className="campaign-thumb" style={{ background: p.tint, color: p.accent }}>
-                  <p.icon size={19} />
-                </span>
-              ) : !('url' in p) ? (
-                <span className="campaign-thumb" style={{ background: p.tint, color: 'white' }}>
-                  <Smartphone size={19} />
-                </span>
-              ) : p.alt ? (
-                <img
-                  src={'/work/' + p.id + '-thumb.webp'}
-                  width="200"
-                  height="125"
-                  alt=""
-                  loading="lazy"
-                />
-              ) : (
-                <Monitor size={20} />
-              )}
+              {selection[i].label}
             </button>
           ))}
         </div>
@@ -218,7 +221,7 @@ export function Projects() {
             <ArrowLeft size={20} />
           </button>
           <span>
-            {number(index + 1)} <span>/ {number(portfolio.length)}</span>
+            {number(index + 1)} <span>/ {number(selected.length)}</span>
           </span>
           <button aria-label="Next project" onClick={() => move(1)}>
             <ArrowRight size={20} />
@@ -244,6 +247,23 @@ const filters = [
   { slug: 'android-app', name: 'Android app' },
   { slug: 'ios-app', name: 'iOS app' },
 ]
+
+function matchesFilter(p: WorkItem, active: (typeof filters)[number]) {
+  if (!active.slug) return true
+  if ('reports' in p) return active === services[1]
+  if (active === services[0]) return true
+  if ('category' in p) {
+    if (active === developerFilter) return true
+    if (active === services[2]) return p.ai
+    if (active === services[4] || active.slug === 'management-system') return p.crm
+    if (active.slug === 'android-app') return p.android
+    return active.slug === 'website' && p.website
+  }
+  if (!('url' in p)) return active.slug === 'ios-app' || active.slug === 'android-app'
+  if (active === services[4]) return p.clientManagement
+  return (p.product || 'Website only') === active.name
+}
+
 export function Work() {
   const [params, setParams] = useSearchParams()
   const [active, setActive] = useState(filters[0])
@@ -251,21 +271,14 @@ export function Work() {
   useLayoutEffect(() => {
     setActive(filters.find((f) => f.slug === canonicalService(params.get('service'))) ?? filters[0])
   }, [params])
-  const gallery = developerProjects.filter((project) => {
-    if (!active.slug || active === developerFilter || active === services[0]) return true
-    if (active === services[2]) return project.ai
-    if (active === services[4] || active.slug === 'management-system') return project.crm
-    if (active.slug === 'android-app') return project.android
-    return active.slug === 'website' && project.website
-  })
-  const rows = portfolio.filter((p) => {
-    if (!active.slug) return true
-    if ('reports' in p) return active === services[1]
-    if (active === services[0]) return true
-    if (!('url' in p)) return active.slug === 'ios-app' || active.slug === 'android-app'
-    if (active === services[4]) return p.clientManagement
-    return (p.product || 'Website only') === active.name
-  })
+  const rows: WorkItem[] = []
+  const gallery: DeveloperProject[] = []
+  for (const project of portfolio) {
+    if (!matchesFilter(project, active)) continue
+    if ('category' in project && (active === developerFilter || !selectedIds.has(project.id)))
+      gallery.push(project)
+    else rows.push(project)
+  }
   return (
     <>
       <section className="wrap work-page">

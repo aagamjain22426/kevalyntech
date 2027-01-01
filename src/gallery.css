@@ -162,3 +162,31 @@
     border-radius: 12px;
   }
 }
+
+.developer-story {
+  --symbol: #2044cc;
+  --tint: #cfddff;
+}
+.developer-story[data-project='golden-brick-crm'] {
+  --tint: #ffe7ba;
+}
+.developer-story[data-project='movie-recommendation'] {
+  --tint: #e2d9ff;
+}
+.developer-story[data-project='mindbridge'] {
+  --tint: #c0eee4;
+}
+.developer-story .work-browser {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.developer-story .work-browser img {
+  height: auto;
+  max-height: 50cqw;
+  object-fit: contain;
+}
+@media (hover: hover) {
+  .developer-story .work-art:hover .work-browser {
+    transform: translateY(-51%) scale(1.025);
+  }
+}

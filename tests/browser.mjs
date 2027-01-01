@@ -244,10 +244,21 @@ async function verify(page, baseURL) {
     'Keyboard dropdown, mobile menu, legacy links and all five service selections verified after reload.',
   )
   await page.goto(workPath)
+  const selectedTitles = [
+    'TotalTrust Solutions',
+    'Local Self-Improving RAG',
+    'DesignMate',
+    'CineMatch AI',
+    'Golden Brick CRM',
+    'MindBridge',
+  ]
   const allStories = page.locator('.work-index article')
-  assert.equal(await allStories.count(), 14)
-  assert.equal(await allStories.first().locator('h2').textContent(), 'TotalTrust Solutions')
-  const stories = page.locator('.work-index article:not(.campaign-story)')
+  const portfolioTitles = await page.locator('.work-index article h2, .gallery-card h3').allTextContents()
+  assert.equal(portfolioTitles.length, 35)
+  assert.equal(new Set(portfolioTitles).size, 35)
+  assert.deepEqual(portfolioTitles.slice(0, selectedTitles.length), selectedTitles)
+  assert.equal(await page.locator('main a[href="https://anekantjainsagar.netlify.app/"]').count(), 0)
+  const stories = page.locator('.work-index article:not(.campaign-story):not(.developer-story)')
   assert.equal(await stories.count(), 8)
   for (const [i, project] of projects.entries()) {
     const row = stories.nth(i)
@@ -323,11 +334,14 @@ async function verify(page, baseURL) {
   }
   assert.equal(screenshots, 10)
   const cards = page.locator('.gallery-card')
-  assert.equal(new Set(developerProjects.map((item) => item.id)).size, 22)
-  assert.equal(await cards.count(), 22)
-  for (const [i, item] of developerProjects.entries()) {
-    const card = cards.nth(i)
-    assert.equal(await card.locator('h3').textContent(), item.title)
+  assert.equal(new Set(developerProjects.map((item) => item.id)).size, 21)
+  assert.ok(!developerProjects.some((item) => item.id === 'developer-portfolio'))
+  assert.equal(await cards.count(), 17)
+  for (const item of developerProjects) {
+    const card = page.locator('.developer-story, .gallery-card').filter({
+      has: page.getByRole('heading', { name: item.title, exact: true }),
+    })
+    assert.equal(await card.count(), 1)
     assert.equal(await card.locator('p').textContent(), item.summary)
     const href = await card.locator('a').getAttribute('href')
     assert.equal(href, item.type === 'preview' ? screenshot(item) : item.link)
@@ -346,16 +360,16 @@ async function verify(page, baseURL) {
     }
   }
   for (const [filter, count, extra = 0] of [
-    [services[0].name, 8, 22],
+    [services[0].name, 12, 17],
     [services[1].name, 6],
-    [developerFilter.name, 0, 22],
-    [services[2].name, 0, 6],
-    ['Management system', 1, 1],
-    [services[4].name, 1, 1],
-    ['Android app', 2, 1],
+    [developerFilter.name, 0, 21],
+    [services[2].name, 3, 3],
+    ['Management system', 2],
+    [services[4].name, 2],
+    ['Android app', 3],
     ['iOS app', 1],
-    ['Website only', 5, 9],
-    ['All work', 14, 22],
+    ['Website only', 5, 8],
+    ['All work', 18, 17],
   ]) {
     await page.locator('.work-filters').getByText(filter, { exact: true }).click()
     await page.waitForFunction(
@@ -390,22 +404,35 @@ async function verify(page, baseURL) {
     .filter({ hasText: developerFilter.name })
     .waitFor()
   assert.equal(await allStories.count(), 0)
-  assert.equal(await cards.count(), 22)
+  assert.equal(await cards.count(), 21)
   await page.goto('/')
-  assert.equal(await page.locator('.work-copy h3').textContent(), 'TotalTrust Solutions')
-  await page.getByLabel('Previous project').click()
-  assert.equal(await page.locator('.work-copy h3').textContent(), projects.at(-1).title)
-  await page.getByLabel('Next project').click()
-  assert.equal(await page.locator('.work-copy h3').textContent(), projects[0].title)
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.getByLabel('Next project').click()
-  assert.equal(await page.locator('.work-copy h3').textContent(), campaigns[0].title)
-  await page.locator('.campaign-art').click()
-  await page.getByLabel('Close campaign results').click()
-  await page.getByLabel('Show DesignMate').click()
-  assert.equal(await page.locator('.work-copy h3').textContent(), 'DesignMate')
-  await page.getByLabel('Show Kashjet').click()
-  assert.equal(await page.locator('.work-copy h3').textContent(), 'Kashjet')
+  const reel = page.locator('.work-reel')
+  const currentTitle = reel.locator('.work-copy h3')
+  const choices = reel.locator('.work-choices button')
+  assert.deepEqual(await choices.evaluateAll((buttons) => buttons.map((b) => b.title)), selectedTitles)
+  await reel.getByLabel('Previous project').click()
+  assert.equal(await currentTitle.textContent(), selectedTitles.at(-1))
+  await reel.getByLabel('Next project').click()
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const [i, title] of selectedTitles.entries()) {
+      if (width === 1440) await choices.nth(i).click()
+      assert.equal(await currentTitle.textContent(), title)
+      assert.equal(await choices.nth(i).getAttribute('aria-pressed'), 'true')
+      assert.equal(await reel.locator('.campaign-story').count(), 0)
+      const cover = reel.locator('button.gallery-cover')
+      if (await cover.count()) {
+        await cover.click()
+        const viewer = reel.getByRole('dialog')
+        await viewer.locator('img').evaluate((img) => img.decode())
+        await page.keyboard.press('Escape')
+        await viewer.waitFor({ state: 'hidden' })
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await reel.getByLabel('Next project').click()
+    }
+    assert.equal(await currentTitle.textContent(), selectedTitles[0])
+  }
   for (const width of [1440, 320, 390]) {
     await page.setViewportSize({ width, height: width === 320 ? 650 : 850 })
     await page.getByLabel('Ask Kiva').click()
@@ -462,7 +489,7 @@ async function verify(page, baseURL) {
     await page.goto('/')
   }
   console.log(
-    'Confirmed eight featured builds, six campaigns, 22 developer projects, ten reports, previews, filters, carousel, Kiva and service handover.',
+    'Confirmed six selected projects, 35 unique portfolio entries, ten reports, previews, filters, carousel, Kiva and service handover.',
   )
   await page.goto('/contact')
   await page.getByRole('button', { name: 'Send enquiry' }).click()

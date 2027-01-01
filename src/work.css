@@ -11,7 +11,7 @@
 .work-filters,
 .work-tags,
 .work-controls,
-.work-thumbs,
+.work-choices,
 .work-paging,
 .view-actions,
 .work-sector {
@@ -37,7 +37,7 @@
     border-color 0.2s;
 }
 .work-filters button:hover,
-.work-thumbs button:hover {
+.work-choices button:hover {
   border-color: var(--blue);
 }
 .work-filters [aria-pressed='true'],
@@ -246,29 +246,20 @@ button.work-art {
   justify-content: space-between;
   margin-bottom: 28px;
 }
-.work-thumbs button {
-  display: grid;
-  place-items: center;
-  width: 100%;
+.work-choices button {
   min-height: 44px;
-  aspect-ratio: 1.5;
-  color: #2649bf;
-  border: 2px solid transparent;
+  padding: 8px 4px;
+  font-size: clamp(13px, 1.15vw, 16px);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
   border-radius: 12px;
-  padding: 3px;
-  transition: border-color 0.2s;
+  border: 1px solid var(--line);
+  color: var(--copy);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
-.work-thumbs img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 7px;
-}
-.work-thumbs button:last-child {
-  background: #dee4ff;
-  background-clip: content-box;
-}
-.work-thumbs [aria-pressed='true'] {
+.work-choices [aria-pressed='true'] {
+  color: white;
+  background: var(--blue);
   border-color: var(--blue);
 }
 .work-paging {
@@ -345,21 +336,14 @@ body:has(dialog[open]) {
   margin: auto;
   object-fit: contain;
 }
-.work-thumbs {
+.work-choices {
   flex: 1;
-  max-width: 960px;
+  max-width: 940px;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: clamp(3px, 0.55vw, 10px);
   margin-right: 1vw;
-}
-.campaign-thumb {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 7px;
 }
 
 .campaign-art {
@@ -500,7 +484,7 @@ body:has(dialog[open]) {
   cursor: zoom-in;
 }
 @media (max-width: 900px) {
-  .work-thumbs {
+  .work-choices {
     display: none;
   }
   .work-controls {
@@ -532,7 +516,7 @@ body:has(dialog[open]) {
   .work-index .work-story:nth-child(even) {
     grid-template-columns: 1fr 1fr;
   }
-  .work-thumbs {
+  .work-choices {
     gap: 3px;
   }
   .work-paging {
