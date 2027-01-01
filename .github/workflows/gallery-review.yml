@@ -16,22 +16,21 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - name: Prepare web formats of the team portraits
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Render the brand monogram with Blender Cycles
         run: |
+          python -m pip install --quiet bpy==4.3.0 'numpy<2'
+          python art/monogram.py -- 1440 20
           node --input-type=module <<'NODE'
           import sharp from 'sharp'
-          import { readFile } from 'node:fs/promises'
           const send=(name,data)=>{
             const b=data.toString('base64')
             console.log('RESULT SIZE',name,b.length)
             for(let i=0;i<b.length;i+=3500)console.log('ASSET',name,b.slice(i,i+3500))
           }
-          const sources={aagam:'review/aagam.png',anekant:'https://anekantjainsagar.netlify.app/media/portrait.webp',akatva:'https://framerusercontent.com/images/fjQQ9lloIlwHq4y4oGGmRrgnBfQ.jpg?width=800&height=800',logo:'public/logo.png'}
-          for(const [id,src] of Object.entries(sources)) {
-            const file=src.startsWith('https:')?Buffer.from(await fetch(src).then(r=>{if(!r.ok)throw Error(r.statusText);return r.arrayBuffer()})):await readFile(src)
-            const m=await sharp(file).metadata()
-            console.log('RESULT',id,m.width,m.height,m.format,m.hasAlpha)
-            send('view-'+id,await sharp(file).resize(168,168,{fit:'inside'}).png({palette:true}).toBuffer())
-            if(id!=='logo')send(id,await sharp(file).resize({width:740,withoutEnlargement:true}).webp({quality:89}).toBuffer())
-          }
+          const source='.render/monogram.png'
+          send('view-mark',await sharp(source).resize(400).png({palette:true}).toBuffer())
+          for(const w of [1200,600])send('mark'+w,await sharp(source).resize(w).webp({quality:90,effort:6}).toBuffer())
           NODE
