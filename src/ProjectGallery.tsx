@@ -1,8 +1,6 @@
 import { useRef } from 'react'
-import { ArrowRight, ArrowUpRight, Expand, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { developerPath } from './catalogue'
-import { developerProjects, screenshot, type DeveloperProject } from './developerProjects'
+import { ArrowUpRight, Expand, X } from 'lucide-react'
+import { screenshot, type DeveloperProject } from './developerProjects'
 import './gallery.css'
 
 const previews = import.meta.glob<string>('./generated/previews/*.webp', {
@@ -11,22 +9,6 @@ const previews = import.meta.glob<string>('./generated/previews/*.webp', {
   import: 'default',
 })
 const previewOf = ({ id }: DeveloperProject) => previews['./generated/previews/' + id + '.webp']
-
-export function GalleryLink() {
-  return (
-    <Link to={developerPath} className="gallery-link">
-      <span className="gallery-stack" aria-hidden="true">
-        {developerProjects.slice(0, 3).map(({ id, icon: Icon }) => (
-          <span key={id}>
-            <Icon size={22} />
-          </span>
-        ))}
-      </span>
-      Explore {developerProjects.length} developer projects
-      <ArrowRight size={22} aria-hidden="true" />
-    </Link>
-  )
-}
 
 const actions = {
   site: 'Visit website',

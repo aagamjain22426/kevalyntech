@@ -5,7 +5,7 @@ import { useSearchParams, Link } from 'react-router-dom'
 import { campaigns, type Campaign } from './campaigns'
 import { DesignMateArt } from './DesignMateArt'
 import { CampaignStory } from './CampaignStory'
-import { canonicalService, developerFilter, enquire, services } from './catalogue'
+import { canonicalService, developerFilter, enquire, services, workPath } from './catalogue'
 import { developerProjects, type DeveloperProject } from './developerProjects'
 import { DeveloperStory, ProjectGallery } from './ProjectGallery'
 import { Eyebrow, icons, Invite } from './shared'
@@ -45,37 +45,6 @@ function Website({ project }: { project: WebsiteProject }) {
   const { id, title, url, tint, alt } = project
   const host = new URL(url).hostname.replace(/^www\./, '')
   const style = { '--tint': tint } as CSSProperties
-  if (!alt)
-    return (
-      <div className="work-art work-illustration" style={style} aria-hidden="true">
-        <svg
-          viewBox="0 0 440 280"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        >
-          <g transform="translate(24 28) skewY(-9)">
-            <rect x="48" y="47" width="222" height="135" rx="9" fill="#d2daff" />
-            <rect x="40" y="42" width="222" height="135" rx="9" fill="white" />
-            <rect x="49" y="51" width="204" height="106" rx="3" fill="currentColor" />
-            <path
-              d="M140 90l-21 15 21 15m22-30 21 15-21 15m-6-38-10 47"
-              stroke="white"
-              strokeWidth="4"
-            />
-            <path d="M130 177v22l-18 6v4h78v-4l-18-6v-22m-31-10h20" fill="white" />
-            <path d="M64 219h165l-20 26H40z" fill="white" />
-            <path d="M65 227h147m-154 8h149" strokeDasharray="7 3" />
-            <path d="M282 92l35-7 44 13v139l-35 7-44-13z" fill="#d2daff" />
-            <path d="M282 92l44 13v139l-44-13z" fill="white" />
-            <circle cx="304" cy="130" r="5" />
-            <path d="M291 204l26 8m-26-16 26 8m-26-16 26 8m9-91 35-7" />
-          </g>
-        </svg>
-        <span>Computer systems · Illustration</span>
-      </div>
-    )
   return (
     <>
       <button
@@ -189,6 +158,21 @@ function Story({
         )}
       </div>
     </article>
+  )
+}
+
+export function GalleryLink() {
+  return (
+    <Link to={workPath} className="gallery-link">
+      <span className="gallery-stack" aria-hidden="true">
+        {[services[0], services[1], services[2]].map(({ slug }) => {
+          const Icon = icons[slug]
+          return <span key={slug}><Icon size={22} /></span>
+        })}
+      </span>
+      Explore all {portfolio.length} projects
+      <ArrowRight size={22} aria-hidden="true" />
+    </Link>
   )
 }
 

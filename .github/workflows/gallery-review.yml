@@ -1,14 +1,13 @@
-name: Capture Mahavira Systems for the work gallery
+name: Verify Kevalyn portfolio and address
 on:
   push:
     branches: ['review/developer-projects-8976d5f']
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  capture:
+  selected-work:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
         with:
@@ -17,85 +16,88 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - name: Capture public desktop and mobile homepages
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Verify the gallery, project previews, Kiva and office details
         run: |
           node --input-type=module <<'NODE'
           import { chromium } from 'playwright'
-          import sharp from 'sharp'
           import assert from 'node:assert/strict'
-          import {mkdir} from 'node:fs/promises'
-          await mkdir('shots',{recursive:true})
+          import { preview } from 'vite'
+          const server=await preview({preview:{host:'127.0.0.1',port:4183,strictPort:true}})
+          const base='http://127.0.0.1:4183'
           const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome'})
           try {
-            for (const [width,height,suffix] of [[1440,900,''],[390,844,'-mobile']]){
-              const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:width<600,hasTouch:width<600})
-              const res=await page.goto('https://mahavirasystems.netlify.app/',{waitUntil:'load',timeout:45000})
-              assert.ok(res.ok())
+            const page=await browser.newPage({ reducedMotion:'reduce' })
+            page.setDefaultTimeout(10000)
+            for(const width of [390,1440,320,768]){
+              await page.setViewportSize({width,height:width>900?960:850})
+              await page.goto(base+'/')
               await page.evaluate(()=>document.fonts.ready)
-              await page.locator('h1').first().waitFor({state:'visible',timeout:10000})
-              await page.waitForTimeout(5500)
-              await page.evaluate(async()=>{await Promise.allSettled(Array.from(document.images).filter(i=>i.getBoundingClientRect().top<innerHeight&&i.loading!=='lazy').map(i=>i.decode()))})
-              const body=await page.locator('body').innerText()
-              console.log('Mahavira page',width, JSON.stringify([await page.title(),body.slice(0,520)]))
-              assert.match(body+' '+await page.title(),/mahavira/i)
-              assert.ok(body.trim().length>100)
-              assert.equal(await page.locator('dialog[open],[role=dialog]:visible').count(),0)
-              const hero=await page.locator('h1').first().evaluate(h=>{
-                const r=h.getBoundingClientRect()
-                let opacity=1
-                for(let p=h;p;p=p.parentElement) opacity*=Number(getComputedStyle(p).opacity)
-                return {top:r.top,width:r.width,height:r.height,opacity,visibleImages:Array.from(document.images).filter(i=>i.getBoundingClientRect().top<innerHeight&&i.naturalWidth>0).length}
-              })
-              console.log('Hero',width,JSON.stringify(hero))
-              assert.ok(hero.opacity>0.8 && hero.top<height && hero.top>=0 && hero.width>70)
-              const png=await page.screenshot()
-              const stats=await sharp(png).stats()
-              console.log('Pixel check',width,stats.entropy,stats.channels.map(c=>Math.round(c.stdev)))
-              assert.ok(stats.channels.slice(0,3).some(c=>c.stdev>12))
-              const sample=await sharp(png).resize(54,22,{fit:'fill'}).greyscale().raw().toBuffer()
-              for(let j=0;j<22;j++) console.log('Pixels',Array.from(sample.subarray(j*54,(j+1)*54)).map(v=>' .:-=+*#%@'[Math.floor(v/25.6)]).join(''))
-              for (const [tail,w,h] of [[suffix,width,height],...(width===1440?[['-thumb',200,125]]:[])]) {
-                const image=await sharp(png).resize(w,h).webp({quality:88}).toFile('shots/mahavira'+tail+'.webp')
-                console.log('Capture dimensions',tail,w,h,image.size)
+              const save=async(element,name)=>{
+                if(width===1440||width===390) await element.screenshot({animations:'disabled',path:'review/'+width+'-'+name+'.png'})
               }
-              await page.close()
+              const cta=page.locator('.gallery-link')
+              assert.equal((await cta.textContent()).trim(),'Explore all 35 projects')
+              assert.equal(await cta.getAttribute('href'),'/portfolio')
+              await save(cta,'all-projects')
+              await cta.click()
+              await page.waitForURL(base+'/portfolio')
+              await page.locator('.work-index article').first().waitFor()
+              const titles=await page.locator('.work-index h2,.gallery-card h3').allTextContents()
+              assert.equal(titles.length,35)
+              assert.equal(new Set(titles).size,35)
+              const dm=page.locator('.designmate')
+              const phone=dm.locator('.dm-device')
+              await dm.scrollIntoViewIfNeeded()
+              await page.waitForTimeout(350)
+              await save(dm,'designmate')
+              await phone.click()
+              const modal=dm.getByRole('dialog')
+              for (const label of ['Home','Team','Billing']){
+                await modal.getByRole('button',{name:label,exact:true}).click()
+                assert.equal(await modal.locator('.dm-lines b').count(),2)
+                assert.ok(await modal.evaluate(m=>m.scrollWidth<=m.clientWidth+1))
+                await save(modal,'designmate-'+label)
+              }
+              await modal.getByLabel('Close DesignMate preview').click()
+              await dm.getByRole('button',{name:'Home',exact:true}).click()
+              assert.ok(await phone.locator('.dm-screen').evaluate(el=>el.scrollHeight<=el.clientHeight+2 && el.scrollWidth<=el.clientWidth+2))
+              const ms=page.locator('.work-index article').filter({has:page.getByRole('heading',{name:'Mahavira Systems'})})
+              assert.equal(await ms.locator('a').getAttribute('href'),'https://mahavirasystems.netlify.app/')
+              await ms.scrollIntoViewIfNeeded()
+              await ms.locator('.work-art img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())))
+              assert.deepEqual(await ms.locator('.work-art img').evaluateAll(imgs=>imgs.map(i=>[i.naturalWidth,i.naturalHeight])),[[1440,900],[390,844]])
+              await save(ms.locator('.work-art'),'mahavira')
+              await ms.locator('button.work-art').click()
+              await ms.getByLabel('Mobile website').click()
+              await ms.locator('dialog img').evaluate(i=>i.decode())
+              await page.keyboard.press('Escape')
+              await page.goto(base+'/contact')
+              const address='104, Ratanlok Colony, Near Medanta Hospital, Vijaynagar, Indore, Madhya Pradesh 452010, India'
+              await page.locator('.contact-links .studio-address').waitFor()
+              assert.ok(await page.locator('body').evaluate(el=>!el.innerText.includes('Sahyog Apartment')))
+              assert.ok((await page.locator('footer').textContent()).includes(address))
+              assert.equal(new URL(await page.locator('.contact-links .studio-address a').getAttribute('href')).searchParams.get('query'),address)
+              const business=await page.evaluate(()=>JSON.parse(document.querySelector('#schema').textContent)['@graph'].find(x=>x['@type']==='LocalBusiness'))
+              assert.equal(business.address.postalCode,'452010')
+              assert.equal(business.address.streetAddress,'104, Ratanlok Colony, Near Medanta Hospital, Vijaynagar')
+              await page.getByLabel('Ask Kiva').click()
+              const chat=page.getByRole('dialog',{name:'Kiva quick answers'})
+              await chat.getByRole('button',{name:'Talk to the team'}).click()
+              await chat.getByRole('button',{name:'Office address'}).click()
+              assert.ok((await chat.locator('.kiva-answer').last().textContent()).includes(address))
+              console.log('Confirmed all updates at',width)
             }
-          } finally {await browser.close()}
+          } finally {await browser.close();server.httpServer.close()}
           NODE
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: mahavira-webp
-          path: shots/*.webp
+          name: kevalyn-project-previews
+          path: review/*.png
           retention-days: 7
-  prepare-assets:
-    runs-on: ubuntu-latest
-    needs: capture
-    timeout-minutes: 2
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: mahavira-webp
-          path: shots
-      - name: Stage only the three WebP images as unreferenced Git blobs
+      - run: npm run test:browser
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          node --input-type=module <<'NODE'
-          import {readFile} from 'node:fs/promises'
-          import assert from 'node:assert/strict'
-          for(const tail of ['','-mobile','-thumb']){
-            const name='mahavira'+tail+'.webp'
-            const bytes=await readFile('shots/'+name)
-            assert.equal(bytes.toString('ascii',8,12),'WEBP')
-            assert.ok(bytes.length<1800000)
-            const r=await fetch('https://api.github.com/repos/aagamjain22426/kevalyntech/git/blobs',{
-              method:'POST',
-              headers:{Authorization:'Bearer '+process.env.GH_TOKEN,'Content-Type':'application/json'},
-              body: JSON.stringify({content:bytes.toString('base64'),encoding:'base64'})
-            })
-            assert.equal(r.status,201)
-            console.log('Image blob',name,(await r.json()).sha)
-          }
-          NODE
+          CHROMIUM_PATH: /usr/bin/google-chrome

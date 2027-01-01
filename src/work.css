@@ -224,24 +224,6 @@ button.work-art {
     color: white;
   }
 }
-.work-illustration {
-  display: grid;
-  place-items: center;
-  color: #2649bf;
-  background-image:
-    linear-gradient(#fff6 1px, transparent 1px), linear-gradient(90deg, #fff6 1px, transparent 1px);
-  background-size: 30px 30px;
-}
-.work-illustration svg {
-  width: 80%;
-}
-.work-illustration span {
-  position: absolute;
-  bottom: 5%;
-  font-size: clamp(11px, 2cqw, 15px);
-  letter-spacing: 0.07em;
-  font-weight: 600;
-}
 .work-controls {
   justify-content: space-between;
   margin-bottom: 28px;

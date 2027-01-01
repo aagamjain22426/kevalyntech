@@ -8,7 +8,7 @@ type ProjectInfo = {
 
 export type WebsiteProject = ProjectInfo & {
   url: string
-  alt?: string
+  alt: string
   product?: 'Management system' | 'Android app'
   clientManagement?: boolean
 }
@@ -92,9 +92,10 @@ export const projects: Project[] = [
     id: 'mahavira',
     title: 'Mahavira Systems',
     sector: 'Computer systems',
-    url: 'https://www.mahavirasystems.com/',
+    url: 'https://mahavirasystems.netlify.app/',
     summary:
-      'For a computer systems company, the first challenge is explaining a technical business to a potential buyer. We built Mahavira Systems’ public website to introduce the company in plain language and give customers a starting point for discussing their computing needs.',
-    tint: '#dee4ff',
+      'A buyer choosing a custom workstation needs different advice from a team planning CCTV coverage. Mahavira’s website separates computing and security services, with direct paths to the product range and an expert consultation.',
+    alt: 'Mahavira Systems homepage with High-Config Computing Solutions and product and consultation links',
+    tint: '#cee1f2',
   },
 ]
