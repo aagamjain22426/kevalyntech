@@ -10,8 +10,7 @@ const previews = import.meta.glob<string>('./generated/previews/*.webp', {
   query: '?url',
   import: 'default',
 })
-const previewOf = ({ id, image }: DeveloperProject) =>
-  previews['./generated/previews/' + id + '-' + image.split('/')[0] + '.webp']
+const previewOf = ({ id }: DeveloperProject) => previews['./generated/previews/' + id + '.webp']
 
 export function GalleryLink() {
   return (
@@ -29,7 +28,12 @@ export function GalleryLink() {
   )
 }
 
-const actions = { site: 'Visit website', code: 'View code', preview: 'View screenshot' }
+const actions = {
+  site: 'Visit website',
+  code: 'View code',
+  app: 'Google Play',
+  preview: 'View screenshot',
+}
 
 function ProjectCard({ project }: { project: DeveloperProject }) {
   const viewer = useRef<HTMLDialogElement>(null)

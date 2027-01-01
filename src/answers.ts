@@ -65,15 +65,25 @@ export function answer(question: string, previous?: Service): Answer {
       service: services[0],
       choices: ['See projects', 'Start a project'],
     }
-  const example = developerProjects.find((p) => q.includes(p.title.toLowerCase()))
+  const example = developerProjects.find(
+    (p) =>
+      q.includes(p.title.toLowerCase()) ||
+      (p.id === 'movie-recommendation' && q.includes('cinematch')) ||
+      (p.id === 'golden-brick-trident-hills' && q.includes('trident hills')) ||
+      (p.id === 'anantam' && q.includes('anantam')) ||
+      (p.id === 'developer-portfolio' && q.includes('portfolio redesign')) ||
+      (p.id === 'local-rag' && /\brag\b/.test(q)),
+  )
   if (example)
     return {
       text: example.summary,
       link:
         example.type === 'preview'
           ? ['View screenshot', screenshot(example)]
-          : [example.type === 'code' ? 'View code' : 'Visit ' + example.title, example.link],
-      service: example.ai ? services[2] : services[0],
+          : example.type === 'app'
+            ? ['View on Google Play', example.link]
+            : [example.type === 'code' ? 'View code' : 'Visit ' + example.title, example.link],
+      service: example.crm ? services[4] : example.ai ? services[2] : services[0],
       choices: [developerFilter.name, 'See projects', 'Start a project'],
     }
   if (
@@ -116,9 +126,11 @@ export function answer(question: string, previous?: Service): Answer {
     }
   if (/\bdeveloper projects?\b/.test(q))
     return {
-      text: 'Explore ' + developerProjects.length + ' websites, tools and prototypes, including FarmRent for equipment rentals and Hirexa for hiring assessments.',
+      text:
+        'Explore ' + developerProjects.length +
+        ' projects, including the Golden Brick CRM app, ONAAR’s export store and FarmRent’s rental marketplace.',
       link: ['Explore developer projects', developerPath],
-      choices: ['FarmRent', 'Hirexa', 'MindBridge', 'See projects'],
+      choices: ['Golden Brick CRM', 'ONAAR', 'FarmRent', 'See projects'],
     }
   if (
     index === 1 &&

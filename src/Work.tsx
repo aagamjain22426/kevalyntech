@@ -254,6 +254,8 @@ export function Work() {
   const gallery = developerProjects.filter((project) => {
     if (!active.slug || active === developerFilter || active === services[0]) return true
     if (active === services[2]) return project.ai
+    if (active === services[4] || active.slug === 'management-system') return project.crm
+    if (active.slug === 'android-app') return project.android
     return active.slug === 'website' && project.website
   })
   const rows = portfolio.filter((p) => {
