@@ -16,37 +16,63 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - name: Check the public project detail links
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Capture gallery on desktop and mobile and check project links
         run: |
           node --input-type=module <<'NODE'
           import { chromium } from 'playwright'
-          const browser = await chromium.launch({executablePath:'/usr/bin/google-chrome'})
-          const base='https://anekantjainsagar.netlify.app/projects'
+          import { developerProjects, screenshot } from './src/developerProjects.ts'
+          import { business, developerPath } from './src/catalogue.ts'
+          import assert from 'node:assert/strict'
+          const base = business.url
+          const site = 'https://anekantjainsagar.netlify.app'
+          import { preview } from 'vite'
+          const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+          const local = await preview({preview:{host:'127.0.0.1',port:4180,strictPort:true}})
+          const localUrl='http://127.0.0.1:4180'+developerPath
           try {
-            const tab=await browser.newPage({reducedMotion:'reduce'})
-            tab.setDefaultTimeout(5000)
-            await tab.goto(base,{waitUntil:'domcontentloaded',timeout:15000})
-            await tab.waitForTimeout(1700)
-            for (let i=0;i<23;i++){
-              const h=tab.locator('h2,h3').nth(i)
-              if (await h.count()===0)break
-              const name=await h.innerText()
-              try {
-                await h.evaluate(node=>node.click())
-                await tab.waitForTimeout(450)
-                const box=await tab.evaluate(()=>{
-                  const pick = document.querySelector('dialog[open],[role=dialog],[aria-modal=true]') || [...document.querySelectorAll('div,section,aside,article')].find(el=>getComputedStyle(el).position==='fixed'&&el.innerText?.length>200) || document.body
-                  const links=[...pick.querySelectorAll('a')].map(a=>a.href).filter(url=>url.startsWith('https://')&&!url.includes('linkedin.com/')&&!url.includes('drive.google.com/')&&!url.includes('youtube.com/')&&!url.includes('twitter.com/')).slice(0,5)
-                  return [links,[...pick.querySelectorAll('img')].map(im=>im.getAttribute('src')).filter(x=>x&&!x.startsWith('data:')).slice(0,5),pick.innerText.slice(0,270),[...pick.querySelectorAll('button')].map(b=>b.getAttribute('aria-label')||b.textContent).slice(-6).map(s=>s.slice(0,42)),location.pathname]
-                })
-                console.log('Detail',JSON.stringify([i,name,...box]))
-                await tab.keyboard.press('Escape')
-                await tab.waitForTimeout(350)
-                if (tab.url()!==base || await tab.locator('[aria-modal=true],[role=dialog],dialog[open]').count()){
-                  await tab.goto(base,{waitUntil:'domcontentloaded',timeout:12000})
-                  await tab.waitForTimeout(650)
-                }
-              } catch { console.log('Detail missing',i) }
+            for (let i = 0; i < developerProjects.length; i += 5) {
+              await Promise.all(developerProjects.slice(i,i+5).map(async item=>{
+                const url = item.type==='preview'?screenshot(item):item.link
+                try {
+                  const res=await fetch(url,{signal:AbortSignal.timeout(10000),redirect:'manual'})
+                  console.log('Portfolio destination',item.id,res.status)
+                  await res.body?.cancel()
+                } catch { console.log('Portfolio destination',item.id,'unavailable') }
+              }))
             }
-          } finally { await browser.close() }
+            const page=await browser.newPage()
+            await page.goto(localUrl)
+            for (const [label, width, height] of [['desktop',1440,1060],['mobile',390,844]]) {
+              await page.setViewportSize({width, height})
+              await page.goto(localUrl,{ waitUntil: 'domcontentloaded' })
+              await page.locator('.work-page > .work-filters [aria-pressed="true"]').filter({hasText:'Developer projects'}).waitFor({timeout:12000})
+              assert.equal(await page.locator('.gallery-card').count(), 22)
+              assert.equal(await page.locator('.work-index article').count(), 0)
+              await page.evaluate(() => document.fonts.ready)
+              const previews = await page.locator('.gallery-cover img').evaluateAll(async imgs => {
+                await Promise.all(imgs.map(img=>{ img.loading='eager';return img.decode() }))
+                return imgs.length
+              })
+              const tiles = await page.locator('.gallery-tile').count()
+              console.log(label, 'ready', previews,'previews', tiles,'illustrations')
+              assert.equal(previews + tiles,22)
+              assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+              await page.screenshot({path:'review/'+label+'.png',fullPage:true,animations:'disabled'})
+              await page.getByRole('button', { name:'All work', exact:true }).click()
+              await page.locator('.work-index article').first().waitFor()
+              assert.equal(await page.locator('.work-index article h2').first().textContent(),'TotalTrust Solutions')
+              console.log('Verified built gallery', label, width)
+            }
+          } finally { await browser.close();local.httpServer.close() }
           NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kevalyn-gallery
+          path: review/*.png
+          retention-days: 7
+      - run: npm run test:browser
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome

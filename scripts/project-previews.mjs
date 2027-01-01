@@ -6,21 +6,21 @@ import { developerProjects, screenshot } from '../src/developerProjects.ts'
 const directory = 'src/generated/previews'
 await mkdir(directory, { recursive: true })
 const queue = [...developerProjects]
-const deadline = AbortSignal.timeout(18000)
+const deadline = AbortSignal.timeout(25000)
 let ready = 0
 
 async function prepare() {
   while (queue.length) {
     const project = queue.shift()
-    const path = directory + '/' + project.id + '-' + project.image.split('/')[0] + '.webp'
+    const path = directory + '/' + project.id + '.webp'
     try {
       if (!(await stat(path).catch(() => null))?.size) {
         const response = await fetch(screenshot(project), {
           redirect: 'error',
           signal: AbortSignal.any([deadline, AbortSignal.timeout(6000)]),
         })
-        if (!response.ok || !response.headers.get('content-type')?.startsWith('image/png'))
-          throw new Error('Expected a PNG, HTTP ' + response.status)
+        if (!response.ok || !/^image\/(png|webp|jpeg)\b/i.test(response.headers.get('content-type') ?? ''))
+          throw new Error('Expected a project image, HTTP ' + response.status)
         const preview = await sharp(Buffer.from(await response.arrayBuffer()), {
           limitInputPixels: 24000000,
         })

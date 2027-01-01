@@ -22,7 +22,7 @@ export const projects: Project[] = [
     sector: 'Facility management',
     url: 'https://www.ttrustsolutions.com/',
     summary:
-      'From electrical servicing to a full office renovation, facilities teams need to know exactly what a quote covers. We built a site where they can review completed work and request an itemised estimate, plus a management system for TotalTrust’s quotations, billing and client records.',
+      'From electrical servicing to office renovations, facilities teams can review past work and request an itemised estimate online. TotalTrust’s staff use a role-based CRM to manage client records, prepare quotations, issue GST invoices and record payments.',
     product: 'Management system',
     clientManagement: true,
     alt: 'TotalTrust’s facility maintenance services, office renovation and quotation request',

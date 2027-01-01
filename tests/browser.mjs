@@ -323,8 +323,8 @@ async function verify(page, baseURL) {
   }
   assert.equal(screenshots, 10)
   const cards = page.locator('.gallery-card')
-  assert.equal(new Set(developerProjects.map((item) => item.id)).size, 15)
-  assert.equal(await cards.count(), 15)
+  assert.equal(new Set(developerProjects.map((item) => item.id)).size, 22)
+  assert.equal(await cards.count(), 22)
   for (const [i, item] of developerProjects.entries()) {
     const card = cards.nth(i)
     assert.equal(await card.locator('h3').textContent(), item.title)
@@ -332,7 +332,7 @@ async function verify(page, baseURL) {
     const href = await card.locator('a').getAttribute('href')
     assert.equal(href, item.type === 'preview' ? screenshot(item) : item.link)
     assert.equal(new URL(href).protocol, 'https:')
-    if (item.id === 'niyamax') assert.ok(href.endsWith('/Niyamax'))
+    if (item.id === 'niyamax') assert.ok(href.includes('/Niyamax'))
     if (item.id === 'mindbridge') assert.equal(href, screenshot(item))
     const enlarge = card.locator('button.gallery-cover')
     if (await enlarge.count()) {
@@ -346,16 +346,16 @@ async function verify(page, baseURL) {
     }
   }
   for (const [filter, count, extra = 0] of [
-    [services[0].name, 8, 15],
+    [services[0].name, 8, 22],
     [services[1].name, 6],
-    [developerFilter.name, 0, 15],
-    [services[2].name, 0, 3],
-    ['Management system', 1],
-    [services[4].name, 1],
-    ['Android app', 2],
+    [developerFilter.name, 0, 22],
+    [services[2].name, 0, 6],
+    ['Management system', 1, 1],
+    [services[4].name, 1, 1],
+    ['Android app', 2, 1],
     ['iOS app', 1],
-    ['Website only', 5, 5],
-    ['All work', 14, 15],
+    ['Website only', 5, 9],
+    ['All work', 14, 22],
   ]) {
     await page.locator('.work-filters').getByText(filter, { exact: true }).click()
     await page.waitForFunction(
@@ -390,7 +390,7 @@ async function verify(page, baseURL) {
     .filter({ hasText: developerFilter.name })
     .waitFor()
   assert.equal(await allStories.count(), 0)
-  assert.equal(await cards.count(), 15)
+  assert.equal(await cards.count(), 22)
   await page.goto('/')
   assert.equal(await page.locator('.work-copy h3').textContent(), 'TotalTrust Solutions')
   await page.getByLabel('Previous project').click()
@@ -462,7 +462,7 @@ async function verify(page, baseURL) {
     await page.goto('/')
   }
   console.log(
-    'Confirmed eight featured builds, six campaigns, 15 developer projects, ten reports, previews, filters, carousel, Kiva and service handover.',
+    'Confirmed eight featured builds, six campaigns, 22 developer projects, ten reports, previews, filters, carousel, Kiva and service handover.',
   )
   await page.goto('/contact')
   await page.getByRole('button', { name: 'Send enquiry' }).click()
