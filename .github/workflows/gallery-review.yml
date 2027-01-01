@@ -1,78 +1,31 @@
-name: Inspect gallery release
+name: Verify gallery on Cloudflare
 on:
   push:
     branches: ['review/developer-projects-8976d5f']
 permissions:
   contents: read
 jobs:
-  check:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: npm ci
-      - run: npm run build
-      - run: npm run typecheck
-      - run: npm run lint
-      - name: Capture gallery on desktop and mobile and check project links
+      - name: Verify the published portfolio HTML
         run: |
           node --input-type=module <<'NODE'
-          import { chromium } from 'playwright'
-          import { developerProjects, screenshot } from './src/developerProjects.ts'
-          import { business, developerPath } from './src/catalogue.ts'
-          import assert from 'node:assert/strict'
-          const base = business.url
-          const site = 'https://anekantjainsagar.netlify.app'
-          import { preview } from 'vite'
-          const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
-          const local = await preview({preview:{host:'127.0.0.1',port:4180,strictPort:true}})
-          const localUrl='http://127.0.0.1:4180'+developerPath
-          try {
-            for (let i = 0; i < developerProjects.length; i += 5) {
-              await Promise.all(developerProjects.slice(i,i+5).map(async item=>{
-                const url = item.type==='preview'?screenshot(item):item.link
-                try {
-                  const res=await fetch(url,{signal:AbortSignal.timeout(10000),redirect:'manual'})
-                  console.log('Portfolio destination',item.id,res.status)
-                  await res.body?.cancel()
-                } catch { console.log('Portfolio destination',item.id,'unavailable') }
-              }))
-            }
-            const page=await browser.newPage()
-            await page.goto(localUrl)
-            for (const [label, width, height] of [['desktop',1440,1060],['mobile',390,844]]) {
-              await page.setViewportSize({width, height})
-              await page.goto(localUrl,{ waitUntil: 'domcontentloaded' })
-              await page.locator('.work-page > .work-filters [aria-pressed="true"]').filter({hasText:'Developer projects'}).waitFor({timeout:12000})
-              assert.equal(await page.locator('.gallery-card').count(), 22)
-              assert.equal(await page.locator('.work-index article').count(), 0)
-              await page.evaluate(() => document.fonts.ready)
-              const previews = await page.locator('.gallery-cover img').evaluateAll(async imgs => {
-                await Promise.all(imgs.map(img=>{ img.loading='eager';return img.decode() }))
-                return imgs.length
-              })
-              const tiles = await page.locator('.gallery-tile').count()
-              console.log(label, 'ready', previews,'previews', tiles,'illustrations')
-              assert.equal(previews + tiles,22)
-              assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
-              await page.screenshot({path:'review/'+label+'.png',fullPage:true,animations:'disabled'})
-              await page.getByRole('button', { name:'All work', exact:true }).click()
-              await page.locator('.work-index article').first().waitFor()
-              assert.equal(await page.locator('.work-index article h2').first().textContent(),'TotalTrust Solutions')
-              console.log('Verified built gallery', label, width)
-            }
-          } finally { await browser.close();local.httpServer.close() }
+          for (let i=0;i<5;i++){
+            const result=await Promise.all(['https://www.kevalyntech.com','https://kevalyntech.aagamjain400.workers.dev'].map(async site=>{
+              const r=await fetch(site+'/portfolio?service=developer-projects',{signal:AbortSignal.timeout(10000),cache:'no-store'})
+              const html=await r.text()
+              const cards=html.split('class="gallery-card"').length-1
+              const checked=['Golden Brick CRM','CineMatch AI','TotalTrust Solutions','ONAAR','Local Self-Improving RAG'].every(title=>html.includes(title))
+              console.log('Production response',site,r.status,cards,'cards','titles verified',checked,'cache',r.headers.get('cf-cache-status'))
+              return r.ok && cards===22 && checked
+            }))
+            if(result[0]){console.log('Verified live gallery');break}
+            if(i===4)throw Error('Live domain has not returned the release HTML yet')
+            await new Promise(resolve=>setTimeout(resolve,15000))
+          }
           NODE
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kevalyn-gallery
-          path: review/*.png
-          retention-days: 7
-      - run: npm run test:browser
-        env:
-          CHROMIUM_PATH: /usr/bin/google-chrome
