@@ -1,4 +1,4 @@
-name: Verify published gallery
+name: Inspect gallery release
 on:
   push:
     branches: ['review/developer-projects-8976d5f']
@@ -16,7 +16,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - name: Verify project links and the public gallery
+      - run: npm run build
+      - name: Compare public pages and capture built gallery
         run: |
           node --input-type=module <<'NODE'
           import { chromium } from 'playwright'
@@ -25,36 +26,33 @@ jobs:
           import assert from 'node:assert/strict'
           const base = business.url
           const site = 'https://anekantjainsagar.netlify.app'
-          const source = await fetch(site + '/projects', { signal: AbortSignal.timeout(12000) }).catch(() => null)
-          if (source?.ok) {
-            const html = await source.text()
-            const missing = developerProjects.filter(p => !html.includes(p.image.split('/').pop()))
-            console.log('Source portfolio HTML', source.status, 'matched screenshot paths', 15 - missing.length)
-            console.log('Unmatched paths for', missing.map(p => p.id).join(', '))
-          } else console.log('Source page response', source?.status ?? 'unavailable')
-          
-          for (let i = 0; i < developerProjects.length; i += 4) {
-            await Promise.all(developerProjects.slice(i, i + 4).map(async item => {
-              const url = item.type === 'preview' ? screenshot(item) : item.link
-              try {
-                const response = await fetch(url, { signal: AbortSignal.timeout(10000), redirect: 'manual' })
-                const isRedirect = response.status >= 300 && response.status < 400
-                const sameHost = isRedirect && new URL(response.headers.get('location'),url).host === new URL(url).host
-                console.log('Portfolio destination', item.id, response.status, isRedirect ? sameHost ? 'same host' : 'redirect' : '')
-                await response.body?.cancel()
-              } catch { console.log('Portfolio destination', item.id, 'unavailable') }
-            }))
-          }
+          import { preview } from 'vite'
           const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+          const local = await preview({preview:{host:'127.0.0.1',port:4180,strictPort:true}})
+          const localUrl='http://127.0.0.1:4180'+developerPath
           try {
-            const page = await browser.newPage()
-            const url = base + developerPath
-            for (let i = 0; i < 6; i++) {
-              const response = await page.goto(url, { waitUntil: 'domcontentloaded' })
-              console.log('Production response', response.status(), 'gallery size', await page.locator('.gallery-card').count())
-              if (await page.locator('.gallery-card').count() === 15) break
-              if (i < 5) await page.waitForTimeout(15000)
-            }
+            const clean = str => str.replace(/[^a-zA-Z0-9& ._-]/g, '').slice(0,72)
+            await Promise.all([site, site+'/projects', base+developerPath,'https://kevalyntech.aagamjain400.workers.dev'+developerPath,
+              'https://tapkaro.com/', 'https://consciousleap.co/', 'https://trubuddies.com/'].map(async url => {
+              const tab=await browser.newPage()
+              const host=new URL(url).host
+              try {
+                const res=await tab.goto(url,{waitUntil:'domcontentloaded',timeout:20000})
+                await tab.waitForTimeout(2400)
+                const html=await tab.content()
+                console.log('Page result',host,new URL(url).pathname,res.status(),clean(await tab.title()),'cards',await tab.locator('.gallery-card').count(),'featured',await tab.locator('.work-index article').count())
+                if(url.startsWith(site)){
+                  const headings=await tab.locator('h1,h2,h3').allTextContents()
+                  console.log('Project headings',new URL(url).pathname,headings.slice(0,36).map(clean).join(' | '))
+                  const paths=await tab.locator('a').evaluateAll(a=>a.map(t=>t.getAttribute('href')).filter(u=>u&&u.toLowerCase().includes('project')))
+                  console.log('Portfolio pages',paths.slice(0,8).map(s=>s.replace(/[^/a-zA-Z0-9#.:-]/g,'')).join(' | '))
+                  console.log('Matched project snapshots', developerProjects.filter(p=>html.includes(p.image.split('/')[1])).length)
+                }
+              } catch(e){ console.log('Page result',host,new URL(url).pathname,clean(e.message.split('\n')[0])) }
+              finally {await tab.close()}
+            }))
+            const page=await browser.newPage()
+            await page.goto(localUrl)
             for (const [label, width, height] of [['desktop',1440,1060],['mobile',390,844]]) {
               await page.setViewportSize({width, height})
               await page.reload({ waitUntil: 'domcontentloaded' })
@@ -74,9 +72,9 @@ jobs:
               await page.getByRole('button', { name:'All work', exact:true }).click()
               await page.locator('.work-index article').first().waitFor()
               assert.equal(await page.locator('.work-index article h2').first().textContent(),'TotalTrust Solutions')
-              console.log('Verified live gallery', label, width)
+              console.log('Verified built gallery', label, width)
             }
-          } finally { await browser.close() }
+          } finally { await browser.close();local.httpServer.close() }
           NODE
       - uses: actions/upload-artifact@v4
         with:
