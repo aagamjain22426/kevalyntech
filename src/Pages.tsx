@@ -10,6 +10,7 @@ import {
   business,
   type Service,
 } from './catalogue'
+import { Team } from './Team'
 import { details, guide } from './content'
 import { Eyebrow, Invite, Faq, icons, Button, TextLink, Sculpture, ServiceStrip } from './shared'
 
@@ -129,14 +130,15 @@ export function About() {
               Based in <em>{business.city}.</em>
             </h1>
             <p>
-              {business.founder} founded {business.name} to help businesses connect the way customers
-              find them online with what happens after the first enquiry.
+              We bring development, marketing and day-to-day operations together. Our founders work
+              with you from the first conversation through launch.
             </p>
             <Button>Let’s talk</Button>
           </div>
           <Sculpture small />
         </div>
       </section>
+      <Team />
       <section className="section wrap split about-copy">
         <h2>
           How we <em>work.</em>

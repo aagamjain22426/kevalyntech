@@ -1,10 +1,9 @@
-// Run after rendering art/sculpture.py
+// Render the monogram with art/monogram.py first.
 import sharp from 'sharp'
-const source = process.argv[2] || '.render/knot20.png'
-for (const width of [1320, 680]) {
+const source = process.argv[2] || '.render/monogram.png'
+for (const width of [1200, 600]) {
   await sharp(source)
-    .median(3)
     .resize(width)
-    .webp({ quality: width === 680 ? 90 : 87, effort: 6 })
-    .toFile(width === 680 ? 'public/media/loop-sm.webp' : 'public/media/loop.webp')
+    .webp({ quality: 90, effort: 6 })
+    .toFile('public/media/kevalyn-mark' + (width === 600 ? '-sm' : '') + '.webp')
 }

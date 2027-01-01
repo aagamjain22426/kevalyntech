@@ -1,0 +1,86 @@
+.team {
+  border-bottom: 1px solid var(--line);
+}
+.team h2 {
+  text-wrap: balance;
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 2.6vw, 42px);
+  margin-top: clamp(32px, 4vw, 52px);
+}
+.team-portrait {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.06;
+  border-radius: clamp(16px, 1.7vw, 26px);
+  background: #e3ebfb;
+}
+.team-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transition: transform .55s cubic-bezier(.2,.7,.2,1);
+}
+#anekant .team-portrait {
+  background: linear-gradient(145deg, #eaf1ff, #b4caff);
+}
+#anekant img {
+  object-position: center top;
+  height: 97%;
+  margin-top: 3%;
+  scale: 1.22;
+  transform-origin: 50% 0;
+}
+#akatva img {
+  scale: 1.22;
+  transform-origin: 50% 30%;
+}
+.team-grid h3 {
+  margin: 25px 0 7px;
+  font-size: clamp(26px, 2.3vw, 34px);
+}
+.team-role {
+  color: var(--blue);
+  font-size: clamp(15px, 1.13vw, 17px);
+  line-height: 1.4;
+  font-weight: 650;
+  margin-bottom: 16px;
+}
+.team-role + p {
+  font-size: clamp(16px, 1.2vw, 18px);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .team-grid article:hover img {
+    transform: scale(1.035);
+  }
+}
+@media (max-width: 879px) {
+  .team-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 34px;
+  }
+  .team-grid article {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    align-items: center;
+    gap: 5vw;
+  }
+  .team-grid h3 {
+    margin-top: 0;
+  }
+  .team-role {
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 599px) {
+  #anekant img, #akatva img {
+    scale: 1.11;
+  }
+  .team-grid article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

@@ -39,7 +39,7 @@ await withBuild(async (page) => {
   await page.setViewportSize({ width: 1200, height: 630 })
   await page.goto('/')
   await page.addStyleTag({
-    content: `.site-header, .hero-actions, .service-strip, .how{display:none}
+    content: `.site-header, .ask-kiva, .hero-actions, .service-strip, .how{display:none}
  .hero-inner{height:630px;padding:0}
  .hero .brand{display:flex;margin-bottom:48px}
  .hero h1{font-size:85px}
