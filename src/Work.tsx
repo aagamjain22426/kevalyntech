@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, Monitor, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, Monitor, Smartphone, X } from 'lucide-react'
 import { projects, type Project, type WebsiteProject } from './projects'
 import { useSearchParams, Link } from 'react-router-dom'
 import { campaigns, type Campaign } from './campaigns'
