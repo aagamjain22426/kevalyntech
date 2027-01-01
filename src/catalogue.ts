@@ -29,19 +29,19 @@ export const founders = [
     id: 'aagam',
     name: business.founder,
     role: 'Founder & Operator',
-    bio: 'Aagam leads operations and client delivery. He starts by asking what needs to change in your business, then works with you to set priorities, agree on a timeline and keep decisions moving.',
+    bio: 'Aagam leads operations and client delivery. He starts with the problem you want to solve, then agrees on priorities, deadlines and who’s responsible for each step.',
   },
   {
     id: 'anekant',
     name: 'Anekant Jain',
     role: 'Co-Founder & Tech Lead',
-    bio: 'Anekant builds web apps and AI tools. He walks through a real task with the people who do it every day, then puts a working version in their hands so they can shape the next one.',
+    bio: 'Anekant builds web apps and AI tools. He asks your team to walk him through a daily task, then shares a working prototype so they can test it and shape the final build.',
   },
   {
     id: 'akatva',
     name: 'Akatva Jain',
     role: 'Co-Founder & Growth Catalyst',
-    bio: 'Akatva runs paid search and social campaigns. He asks which enquiries turn into customers, then tests ads and landing pages with you to see where your budget works hardest.',
+    bio: 'Akatva runs paid search and social campaigns. He traces which enquiries turn into sales, then tests ads and landing pages with you to bring down the cost of winning a customer.',
   },
 ]
 export const address = [

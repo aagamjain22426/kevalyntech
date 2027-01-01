@@ -63,6 +63,8 @@ async function verify(page, baseURL) {
       checks.push(msg.text().slice(0, 400))
   })
   const sitemap = await readFile('dist/sitemap.xml', 'utf8')
+  const documents = new Map()
+  const anchors = new Set()
   for (const path of paths) {
     const { status, body } = await fetch(baseURL + path).then(async (r) => ({
       status: r.status,
@@ -122,12 +124,17 @@ async function verify(page, baseURL) {
     assert.equal(sitemap.includes('<loc>' + business.url + path + '</loc>'), path !== guidePath)
     titles.add(body.match(/<title>(.*?)<\/title>/)[1])
     descriptions.add(body.match(/<meta name="description" content="([^"]+)/)[1])
+    documents.set(path, body)
     for (const [, href] of body.matchAll(/<a [^>]*href="([^"]*)"/g)) {
       assert.ok(href)
       const dest = new URL(href, baseURL + path)
       if (dest.origin === baseURL) assert.ok(paths.includes(dest.pathname), dest.href)
-      if (dest.hash) assert.ok(body.includes('id="' + dest.hash.slice(1) + '"'), dest.hash)
+      if (dest.origin === baseURL && dest.hash) anchors.add(dest.pathname + dest.hash)
     }
+  }
+  for (const target of anchors) {
+    const [path, id] = target.split('#')
+    assert.ok(documents.get(path).includes('id="' + id + '"'), target)
   }
   assert.equal(titles.size, paths.length)
   assert.equal(descriptions.size, paths.length)
