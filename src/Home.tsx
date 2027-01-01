@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, Plus, Search, MousePointerClick, BellRing } from '
 import { workPath } from './catalogue'
 import { Eyebrow, Button, Faq, Invite, TextLink, ServiceStrip, Sculpture } from './shared'
 import { Projects } from './Work'
+import { GalleryLink } from './ProjectGallery'
 import { Testimonials } from './Testimonials'
 
 const stages = [
@@ -136,6 +137,7 @@ export function Home() {
             <TextLink to={workPath}>View all work</TextLink>
           </div>
           <Projects />
+          <GalleryLink />
         </div>
       </section>
       <Testimonials />

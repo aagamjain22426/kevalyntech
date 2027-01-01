@@ -5,7 +5,9 @@ import { useSearchParams, Link } from 'react-router-dom'
 import { campaigns, type Campaign } from './campaigns'
 import { DesignMateArt } from './DesignMateArt'
 import { CampaignStory } from './CampaignStory'
-import { canonicalService, enquire, services } from './catalogue'
+import { canonicalService, developerFilter, enquire, services } from './catalogue'
+import { developerProjects } from './developerProjects'
+import { ProjectGallery } from './ProjectGallery'
 import { Eyebrow, Invite } from './shared'
 import { useCarousel } from './useCarousel'
 import './work.css'
@@ -234,6 +236,8 @@ const filters = [
   { slug: '', name: 'All work' },
   services[0],
   services[1],
+  developerFilter,
+  services[2],
   services[4],
   { slug: 'website', name: 'Website only' },
   { slug: 'management-system', name: 'Management system' },
@@ -247,6 +251,11 @@ export function Work() {
   useLayoutEffect(() => {
     setActive(filters.find((f) => f.slug === canonicalService(params.get('service'))) ?? filters[0])
   }, [params])
+  const gallery = developerProjects.filter((project) => {
+    if (!active.slug || active === developerFilter || active === services[0]) return true
+    if (active === services[2]) return project.ai
+    return active.slug === 'website' && project.website
+  })
   const rows = portfolio.filter((p) => {
     if (!active.slug) return true
     if ('reports' in p) return active === services[1]
@@ -286,11 +295,15 @@ export function Work() {
             </button>
           ))}
         </div>
-        <div className="work-index" aria-live="polite">
+        <span role="status" className="sr-only">
+          {rows.length + gallery.length} projects in {active.name}
+        </span>
+        <div className="work-index">
           {rows.map((p, i) => (
             <Story key={p.id} project={p} position={i + 1} />
           ))}
         </div>
+        <ProjectGallery items={gallery} />
       </section>
       <Invite />
     </>

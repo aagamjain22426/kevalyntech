@@ -3,6 +3,7 @@ import { readFile, mkdir } from 'node:fs/promises'
 import { AxeBuilder } from '@axe-core/playwright'
 import { campaigns } from '../src/campaigns.ts'
 import { projects } from '../src/projects.ts'
+import { developerProjects, screenshot } from '../src/developerProjects.ts'
 import { testimonials } from '../src/testimonials.ts'
 import { withBuild } from './fixture.mjs'
 import { database } from '../server/database.mjs'
@@ -16,6 +17,8 @@ import {
   workPath,
   campaignsPath,
   designMatePath,
+  developerFilter,
+  developerPath,
   guidePath,
 } from '../src/catalogue.ts'
 const paths = JSON.parse(await readFile('dist/routes.json', 'utf8'))
@@ -67,6 +70,9 @@ async function verify(page, baseURL) {
     assert.equal(status, 200)
     assert.equal((body.match(/<h1[ >]/g) || []).length, 1, path)
     assert.ok(!obsolete.test(body), path)
+    if (path === workPath) {
+      for (const item of developerProjects) assert.ok(body.includes(item.title), item.title)
+    }
     assert.ok(body.includes(address), 'Missing office address on ' + path)
     const schema = JSON.parse(body.match(/<script[^>]+id="schema">(.*?)<\/script>/)[1])
     const graph = schema['@graph']
@@ -316,22 +322,50 @@ async function verify(page, baseURL) {
     assert.ok(await row.locator('.text-link').evaluate((el) => document.activeElement === el))
   }
   assert.equal(screenshots, 10)
-  for (const [filter, count] of [
-    [services[0].name, 8],
+  const cards = page.locator('.gallery-card')
+  assert.equal(new Set(developerProjects.map((item) => item.id)).size, 15)
+  assert.equal(await cards.count(), 15)
+  for (const [i, item] of developerProjects.entries()) {
+    const card = cards.nth(i)
+    assert.equal(await card.locator('h3').textContent(), item.title)
+    assert.equal(await card.locator('p').textContent(), item.summary)
+    const href = await card.locator('a').getAttribute('href')
+    assert.equal(href, item.type === 'preview' ? screenshot(item) : item.link)
+    assert.equal(new URL(href).protocol, 'https:')
+    if (item.id === 'niyamax') assert.ok(href.endsWith('/Niyamax'))
+    if (item.id === 'mindbridge') assert.equal(href, screenshot(item))
+    const enlarge = card.locator('button.gallery-cover')
+    if (await enlarge.count()) {
+      await enlarge.click()
+      const viewer = card.getByRole('dialog')
+      await viewer.locator('img').evaluate((img) => img.decode())
+      await viewer.getByLabel('Close preview').click()
+      await viewer.waitFor({ state: 'hidden' })
+    } else {
+      assert.equal(await card.locator('.gallery-tile svg').count(), 1)
+    }
+  }
+  for (const [filter, count, extra = 0] of [
+    [services[0].name, 8, 15],
     [services[1].name, 6],
+    [developerFilter.name, 0, 15],
+    [services[2].name, 0, 3],
     ['Management system', 1],
     [services[4].name, 1],
     ['Android app', 2],
     ['iOS app', 1],
-    ['Website only', 5],
-    ['All work', 14],
+    ['Website only', 5, 5],
+    ['All work', 14, 15],
   ]) {
     await page.locator('.work-filters').getByText(filter, { exact: true }).click()
     await page.waitForFunction(
-      (n) => document.querySelectorAll('.work-index article').length === n,
-      count,
+      ([n, m]) =>
+        document.querySelectorAll('.work-index article').length === n &&
+        document.querySelectorAll('.gallery-card').length === m,
+      [count, extra],
     )
     assert.equal(await allStories.count(), count)
+    assert.equal(await cards.count(), extra)
     if (filter === 'iOS app')
       assert.equal(await allStories.first().locator('h2').textContent(), 'DesignMate')
     if (filter === 'CRM')
@@ -347,6 +381,16 @@ async function verify(page, baseURL) {
     .waitFor()
   assert.equal(await allStories.count(), 6)
   assert.equal(await marketing.count(), 6)
+  await page.goto('/')
+  await page.locator('.gallery-link').click()
+  await page.waitForURL(baseURL + developerPath)
+  await page.reload()
+  await page
+    .locator('.work-page > .work-filters [aria-pressed=true]')
+    .filter({ hasText: developerFilter.name })
+    .waitFor()
+  assert.equal(await allStories.count(), 0)
+  assert.equal(await cards.count(), 15)
   await page.goto('/')
   assert.equal(await page.locator('.work-copy h3').textContent(), 'TotalTrust Solutions')
   await page.getByLabel('Previous project').click()
@@ -372,6 +416,13 @@ async function verify(page, baseURL) {
     await panel.getByRole('button', { name: 'See projects' }).click()
     await panel.getByRole('button', { name: 'Marketing campaigns' }).click()
     assert.equal(await panel.getByText('View campaigns').getAttribute('href'), campaignsPath)
+    await panel.getByLabel('Reset conversation').click()
+    await panel.getByRole('button', { name: 'See projects' }).click()
+    await panel.getByRole('button', { name: developerFilter.name }).click()
+    assert.equal(await panel.getByText('Explore developer projects').getAttribute('href'), developerPath)
+    await panel.getByRole('button', { name: 'FarmRent' }).click()
+    const rental = panel.getByText('Visit FarmRent')
+    assert.equal(await rental.getAttribute('href'), 'https://farmrent.netlify.app/')
     await panel.getByLabel('Reset conversation').click()
     await panel.getByRole('button', { name: 'Our services' }).click()
     await panel.getByRole('button', { name: 'CRM', exact: true }).click()
@@ -411,7 +462,7 @@ async function verify(page, baseURL) {
     await page.goto('/')
   }
   console.log(
-    'Confirmed eight builds, six campaigns, ten reports, previews, filters, carousel, Kiva and service handover.',
+    'Confirmed eight featured builds, six campaigns, 15 developer projects, ten reports, previews, filters, carousel, Kiva and service handover.',
   )
   await page.goto('/contact')
   await page.getByRole('button', { name: 'Send enquiry' }).click()
@@ -459,6 +510,7 @@ async function verify(page, baseURL) {
     pathFor(services[1]),
     pathFor(services[4]),
     designMatePath,
+    developerPath,
     campaignsPath,
     workPath,
     '/about',

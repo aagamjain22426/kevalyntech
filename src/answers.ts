@@ -8,9 +8,12 @@ import {
   workPath,
   campaignsPath,
   designMatePath,
+  developerFilter,
+  developerPath,
   type Service,
 } from './catalogue'
 import { projects } from './projects'
+import { developerProjects, screenshot } from './developerProjects'
 
 export type Answer = {
   text: string
@@ -62,6 +65,17 @@ export function answer(question: string, previous?: Service): Answer {
       service: services[0],
       choices: ['See projects', 'Start a project'],
     }
+  const example = developerProjects.find((p) => q.includes(p.title.toLowerCase()))
+  if (example)
+    return {
+      text: example.summary,
+      link:
+        example.type === 'preview'
+          ? ['View screenshot', screenshot(example)]
+          : [example.type === 'code' ? 'View code' : 'Visit ' + example.title, example.link],
+      service: example.ai ? services[2] : services[0],
+      choices: [developerFilter.name, 'See projects', 'Start a project'],
+    }
   if (
     /\b(address|directions?|location|office|map|maps|where are you|where is kevalyn|kaha|kahan|pata)\b|पता|कहाँ|कहां|ऑफिस|लोकेशन/.test(
       q,
@@ -100,6 +114,12 @@ export function answer(question: string, previous?: Service): Answer {
       link: ['Start a project', contact],
       service,
     }
+  if (/\bdeveloper projects?\b/.test(q))
+    return {
+      text: 'Explore ' + developerProjects.length + ' websites, tools and prototypes, including FarmRent for equipment rentals and Hirexa for hiring assessments.',
+      link: ['Explore developer projects', developerPath],
+      choices: ['FarmRent', 'Hirexa', 'MindBridge', 'See projects'],
+    }
   if (
     index === 1 &&
     /\b(campaigns|portfolio|examples?|projects?|results?|case studies|reports?|past work)\b|प्रोजेक्ट/.test(
@@ -122,6 +142,7 @@ export function answer(question: string, previous?: Service): Answer {
       link: ['Browse all projects', workPath],
       choices: [
         'Marketing campaigns',
+        developerFilter.name,
         'TotalTrust Solutions',
         'DesignMate',
         'P&S',

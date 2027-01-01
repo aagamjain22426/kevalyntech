@@ -47,7 +47,7 @@ const pages: Record<string, Page> = {
   [workPath]: {
     title: 'Web, App & Performance Marketing Portfolio',
     description:
-      'Explore TotalTrust Solutions, the DesignMate app and other projects in Kevalyn Tech’s portfolio. View six campaigns with Meta Ads and store reports.',
+      'Explore TotalTrust Solutions, DesignMate, developer projects such as FarmRent and TapKaro, and six marketing campaigns with original reports.',
   },
   '/insights': {
     title: 'Website & Marketing Guides for Businesses',

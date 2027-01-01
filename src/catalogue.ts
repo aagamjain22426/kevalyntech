@@ -33,5 +33,7 @@ export const address = [
 export const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address)
 export const guidePath = '/insights/google-ads-landing-page'
 export const workPath = '/portfolio'
+export const developerFilter = { slug: 'developer-projects', name: 'Developer projects' }
+export const developerPath = workPath + '?service=' + developerFilter.slug
 export const designMatePath = workPath + '?service=ios-app'
 export const campaignsPath = workPath + '?service=' + services[1].slug

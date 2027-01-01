@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env server/start.mjs --dev",
+    "prebuild": "node scripts/project-previews.mjs",
     "build": "vite build && vite build --ssr src/render.tsx --outDir .render && node scripts/prerender.mjs",
     "start": "node --env-file-if-exists=.env server/start.mjs",
     "lint": "eslint .",
