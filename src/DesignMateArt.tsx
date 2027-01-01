@@ -89,15 +89,17 @@ export function DesignMateArt() {
         <span>App preview</span>
       </div>
       {choices}
-      <button
-        className="dm-device"
-        aria-haspopup="dialog"
-        aria-label={'Enlarge DesignMate ' + view.label + ' preview'}
-        onClick={() => viewer.current?.showModal()}
-      >
+      <div className="dm-device">
         <Screen view={view} />
-        <span className="dm-expand"><Expand size={16} aria-hidden="true" /></span>
-      </button>
+        <button
+          className="dm-open"
+          aria-haspopup="dialog"
+          aria-label={'Enlarge DesignMate ' + view.label + ' preview'}
+          onClick={() => viewer.current?.showModal()}
+        >
+          <span className="dm-expand"><Expand size={16} aria-hidden="true" /></span>
+        </button>
+      </div>
       <dialog
         className="dm-viewer"
         ref={viewer}

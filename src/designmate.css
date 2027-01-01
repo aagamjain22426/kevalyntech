@@ -75,16 +75,22 @@
   border-radius: 4.8cqw;
   background: #241e1a;
   box-shadow: 0 0 0 0.28cqw #b6a69c, 2.2cqw 3cqw 5cqw #41140055;
-  cursor: zoom-in;
   transition: transform 0.3s;
+}
+.dm-open {
+  position: absolute;
+  inset: 0 -8cqw 0 0;
+  border-radius: 4.8cqw;
+  background: transparent;
+  cursor: zoom-in;
 }
 .dm-device:hover { transform: translateY(-0.6cqw); }
 .dm-expand {
   position: absolute;
   display: grid;
   place-items: center;
-  top: -1%;
-  right: -8cqw;
+  top: 0;
+  right: 0;
   width: clamp(28px, 6cqw, 44px);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -255,5 +261,5 @@
 .dm-viewer .dm-nav { display: none; }
 @container (max-width: 400px) {
   .designmate > .dm-switch { width: 51%; bottom: 10%; }
-  .dm-expand { right: -7cqw; }
+  .dm-open { right: -7cqw; }
 }
