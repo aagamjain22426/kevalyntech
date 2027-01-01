@@ -32,30 +32,23 @@ jobs:
           const localUrl='http://127.0.0.1:4180'+developerPath
           try {
             const clean = str => str.replace(/[^a-zA-Z0-9& ._-]/g, '').slice(0,72)
-            await Promise.all([site, site+'/projects', base+developerPath,'https://kevalyntech.aagamjain400.workers.dev'+developerPath,
-              'https://tapkaro.com/', 'https://consciousleap.co/', 'https://trubuddies.com/'].map(async url => {
-              const tab=await browser.newPage()
-              const host=new URL(url).host
-              try {
-                const res=await tab.goto(url,{waitUntil:'domcontentloaded',timeout:20000})
-                await tab.waitForTimeout(2400)
-                const html=await tab.content()
-                console.log('Page result',host,new URL(url).pathname,res.status(),clean(await tab.title()),'cards',await tab.locator('.gallery-card').count(),'featured',await tab.locator('.work-index article').count())
-                if(url.startsWith(site)){
-                  const headings=await tab.locator('h1,h2,h3').allTextContents()
-                  console.log('Project headings',new URL(url).pathname,headings.slice(0,36).map(clean).join(' | '))
-                  const paths=await tab.locator('a').evaluateAll(a=>a.map(t=>t.getAttribute('href')).filter(u=>u&&u.toLowerCase().includes('project')))
-                  console.log('Portfolio pages',paths.slice(0,8).map(s=>s.replace(/[^/a-zA-Z0-9#.:-]/g,'')).join(' | '))
-                  console.log('Matched project snapshots', developerProjects.filter(p=>html.includes(p.image.split('/')[1])).length)
-                }
-              } catch(e){ console.log('Page result',host,new URL(url).pathname,clean(e.message.split('\n')[0])) }
-              finally {await tab.close()}
+            const tab=await browser.newPage()
+            await tab.goto(site+'/projects',{waitUntil:'domcontentloaded'})
+            await tab.waitForTimeout(2000)
+            const records=await tab.locator('h2,h3').evaluateAll(list=>list.slice(0,28).map(h=>{
+              let box=h.parentElement
+              for(let d=0;d<4&&box.parentElement&&!box.querySelector('img, a')&&box.parentElement.querySelectorAll('h2,h3').length===1;d++)box=box.parentElement
+              const wrap=box.parentElement?.querySelectorAll('h2,h3').length===1?box.parentElement:box
+              return [h.innerText,wrap.innerText.slice(0,560),[...wrap.querySelectorAll('a')].map(a=>a.href.split('?')[0].slice(0,140)),[...wrap.querySelectorAll('img')].map(img=>img.getAttribute('src')?.slice(0,200)),[...wrap.querySelectorAll('button')].map(b=>b.textContent?.slice(0,40))]
             }))
+            for(const r of records) console.log('Public project',JSON.stringify(r))
+            console.log('Project links',JSON.stringify(await tab.locator('main a').evaluateAll(a=>a.map(t=>t.href.split('?')[0]).filter(u=>u.startsWith('https://')).slice(0,60))))
+            await tab.close()
             const page=await browser.newPage()
             await page.goto(localUrl)
             for (const [label, width, height] of [['desktop',1440,1060],['mobile',390,844]]) {
               await page.setViewportSize({width, height})
-              await page.reload({ waitUntil: 'domcontentloaded' })
+              await page.goto(localUrl,{ waitUntil: 'domcontentloaded' })
               await page.locator('.work-page > .work-filters [aria-pressed="true"]').filter({hasText:'Developer projects'}).waitFor({timeout:12000})
               assert.equal(await page.locator('.gallery-card').count(), 15)
               assert.equal(await page.locator('.work-index article').count(), 0)
