@@ -246,11 +246,10 @@ async function verify(page, baseURL) {
   await page.goto(workPath)
   const selectedTitles = [
     'TotalTrust Solutions',
+    'Panchamlal and Sons',
+    'Maternity wear',
     'Local Self-Improving RAG',
-    'DesignMate',
-    'CineMatch AI',
-    'Golden Brick CRM',
-    'MindBridge',
+    'Efuel India',
   ]
   const allStories = page.locator('.work-index article')
   const portfolioTitles = await page.locator('.work-index article h2, .gallery-card h3').allTextContents()
@@ -260,9 +259,9 @@ async function verify(page, baseURL) {
   assert.equal(await page.locator('main a[href="https://anekantjainsagar.netlify.app/"]').count(), 0)
   const stories = page.locator('.work-index article:not(.campaign-story):not(.developer-story)')
   assert.equal(await stories.count(), 8)
-  for (const [i, project] of projects.entries()) {
-    const row = stories.nth(i)
-    assert.equal(await row.locator('h2').textContent(), project.title)
+  for (const project of projects) {
+    const row = stories.filter({ has: page.getByRole('heading', { name: project.title, exact: true }) })
+    assert.equal(await row.count(), 1)
     if (project.id === 'designmate') {
       assert.equal(await row.locator('a').getAttribute('href'), enquire(services[0]))
       assert.deepEqual(await row.locator('.work-tags span').allTextContents(), [
@@ -336,7 +335,7 @@ async function verify(page, baseURL) {
   const cards = page.locator('.gallery-card')
   assert.equal(new Set(developerProjects.map((item) => item.id)).size, 21)
   assert.ok(!developerProjects.some((item) => item.id === 'developer-portfolio'))
-  assert.equal(await cards.count(), 17)
+  assert.equal(await cards.count(), 19)
   for (const item of developerProjects) {
     const card = page.locator('.developer-story, .gallery-card').filter({
       has: page.getByRole('heading', { name: item.title, exact: true }),
@@ -360,16 +359,17 @@ async function verify(page, baseURL) {
     }
   }
   for (const [filter, count, extra = 0] of [
-    [services[0].name, 12, 17],
+    [services[0].name, 10, 19],
     [services[1].name, 6],
     [developerFilter.name, 0, 21],
-    [services[2].name, 3, 3],
-    ['Management system', 2],
-    [services[4].name, 2],
-    ['Android app', 3],
+    [services[2].name, 1, 5],
+    [services[3].name, 1],
+    ['Management system', 1, 1],
+    [services[4].name, 1, 1],
+    ['Android app', 2, 1],
     ['iOS app', 1],
-    ['Website only', 5, 8],
-    ['All work', 18, 17],
+    ['Website only', 6, 7],
+    ['All work', 16, 19],
   ]) {
     await page.locator('.work-filters').getByText(filter, { exact: true }).click()
     await page.waitForFunction(
@@ -382,9 +382,15 @@ async function verify(page, baseURL) {
     assert.equal(await cards.count(), extra)
     if (filter === 'iOS app')
       assert.equal(await allStories.first().locator('h2').textContent(), 'DesignMate')
+    if (filter === 'SEO')
+      assert.equal(await allStories.first().locator('h2').textContent(), 'Efuel India')
     if (filter === 'CRM')
       assert.equal(await allStories.first().locator('h2').textContent(), 'TotalTrust Solutions')
   }
+  await page.goto(pathFor(services[3]))
+  await page.getByText('View SEO project').click()
+  await page.waitForURL(baseURL + workPath + '?service=seo')
+  await page.locator('.work-index h2').filter({ hasText: 'Efuel India' }).waitFor()
   await page.goto(pathFor(services[1]))
   await page.getByText('View campaigns').click()
   await page.waitForURL(baseURL + campaignsPath)
@@ -410,16 +416,28 @@ async function verify(page, baseURL) {
   const currentTitle = reel.locator('.work-copy h3')
   const choices = reel.locator('.work-choices button')
   assert.deepEqual(await choices.evaluateAll((buttons) => buttons.map((b) => b.title)), selectedTitles)
+  const domains = await choices.evaluateAll((buttons) => buttons.map((b) => b.dataset.service))
+  assert.deepEqual(domains.sort(), services.map((s) => s.slug).sort())
   await reel.getByLabel('Previous project').click()
   assert.equal(await currentTitle.textContent(), selectedTitles.at(-1))
   await reel.getByLabel('Next project').click()
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     for (const [i, title] of selectedTitles.entries()) {
-      if (width === 1440) await choices.nth(i).click()
+      assert.ok(await choices.nth(i).isVisible())
+      await choices.nth(i).click()
       assert.equal(await currentTitle.textContent(), title)
       assert.equal(await choices.nth(i).getAttribute('aria-pressed'), 'true')
-      assert.equal(await reel.locator('.campaign-story').count(), 0)
+      const campaign = title === 'Maternity wear'
+      assert.equal(await reel.locator('.campaign-story').count(), Number(campaign))
+      if (campaign) {
+        await reel.getByRole('button', { name: 'View campaign reports' }).click()
+        const report = reel.getByRole('dialog')
+        await report.getByRole('button', { name: 'Store' }).click()
+        await report.locator('img').evaluate((img) => img.decode())
+        await report.getByLabel('Close campaign results').click()
+        await report.waitFor({ state: 'hidden' })
+      }
       const cover = reel.locator('button.gallery-cover')
       if (await cover.count()) {
         await cover.click()
@@ -450,6 +468,13 @@ async function verify(page, baseURL) {
     await panel.getByRole('button', { name: 'FarmRent' }).click()
     const rental = panel.getByText('Visit FarmRent')
     assert.equal(await rental.getAttribute('href'), 'https://farmrent.netlify.app/')
+    await panel.getByLabel('Reset conversation').click()
+    await panel.getByRole('button', { name: 'See projects' }).click()
+    await panel.getByRole('button', { name: 'SEO project' }).click()
+    assert.equal(
+      await panel.getByRole('link', { name: 'View SEO project' }).getAttribute('href'),
+      workPath + '?service=seo',
+    )
     await panel.getByLabel('Reset conversation').click()
     await panel.getByRole('button', { name: 'Our services' }).click()
     await panel.getByRole('button', { name: 'CRM', exact: true }).click()
@@ -489,7 +514,7 @@ async function verify(page, baseURL) {
     await page.goto('/')
   }
   console.log(
-    'Confirmed six selected projects, 35 unique portfolio entries, ten reports, previews, filters, carousel, Kiva and service handover.',
+    'Confirmed one selected project per service, 35 unique portfolio entries, ten reports, previews, filters, carousel, Kiva and service handover.',
   )
   await page.goto('/contact')
   await page.getByRole('button', { name: 'Send enquiry' }).click()

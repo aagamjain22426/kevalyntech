@@ -62,7 +62,7 @@ export function answer(question: string, previous?: Service): Answer {
       text: client.summary,
       link:
         'url' in client ? ['Visit ' + client.title, client.url] : ['View DesignMate', designMatePath],
-      service: services[0],
+      service: 'clientManagement' in client && client.clientManagement ? services[4] : services[0],
       choices: ['See projects', 'Start a project'],
     }
   const example = developerProjects.find(
@@ -82,7 +82,7 @@ export function answer(question: string, previous?: Service): Answer {
           : example.type === 'app'
             ? ['View on Google Play', example.link]
             : [example.type === 'code' ? 'View code' : 'Visit ' + example.title, example.link],
-      service: example.crm ? services[4] : example.ai ? services[2] : services[0],
+      service: example.crm ? services[4] : example.ai ? services[2] : example.seo ? services[3] : services[0],
       choices: [developerFilter.name, 'See projects', 'Start a project'],
     }
   if (
@@ -131,6 +131,13 @@ export function answer(question: string, previous?: Service): Answer {
       link: ['Explore developer projects', developerPath],
       choices: ['Golden Brick CRM', 'ONAAR', 'FarmRent', 'See projects'],
     }
+  if (index === 3 && /\b(portfolio|examples?|projects?|case studies|past work)\b|प्रोजेक्ट/.test(q))
+    return {
+      text: 'Efuel India’s EV charger catalogue uses an XML sitemap and structured data to help search engines understand the website.',
+      link: ['View SEO project', workPath + '?service=' + services[3].slug],
+      service: services[3],
+      choices: ['Efuel India', 'See projects', 'Start a project'],
+    }
   if (
     index === 1 &&
     /\b(campaigns|portfolio|examples?|projects?|results?|case studies|reports?|past work)\b|प्रोजेक्ट/.test(
@@ -152,12 +159,13 @@ export function answer(question: string, previous?: Service): Answer {
       text: 'Explore Kevalyn’s portfolio, from the TotalTrust management system and P&S Android app to websites and performance marketing campaigns.',
       link: ['Browse all projects', workPath],
       choices: [
-        'Marketing campaigns',
-        developerFilter.name,
         'TotalTrust Solutions',
-        'DesignMate',
         'P&S',
-        'Careerly',
+        'Marketing campaigns',
+        'Local RAG',
+        'SEO project',
+        developerFilter.name,
+        'DesignMate',
         'Start a project',
       ],
     }

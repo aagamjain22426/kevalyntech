@@ -70,6 +70,9 @@ export function ServicePage({ service: s }: { service: Service }) {
             {s.slug === 'ai-automation' && (
               <TextLink to={workPath + '?service=' + s.slug}>Explore AI projects</TextLink>
             )}
+            {s.slug === 'seo' && (
+              <TextLink to={workPath + '?service=' + s.slug}>View SEO project</TextLink>
+            )}
             {s.slug === 'crm' && (
               <TextLink to={workPath + '?service=' + s.slug}>View a project</TextLink>
             )}
