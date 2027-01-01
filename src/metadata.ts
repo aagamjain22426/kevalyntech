@@ -47,7 +47,7 @@ const pages: Record<string, Page> = {
   [workPath]: {
     title: 'Web, App & Performance Marketing Portfolio',
     description:
-      'Explore TotalTrust Solutions, DesignMate, developer projects such as FarmRent and TapKaro, and six marketing campaigns with original reports.',
+      'Explore TotalTrust Solutions, DesignMate, Golden Brick CRM, AI search and film recommendations, plus six marketing campaigns with original reports.',
   },
   '/insights': {
     title: 'Website & Marketing Guides for Businesses',

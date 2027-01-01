@@ -8,7 +8,6 @@ import {
   Film,
   GraduationCap,
   Heart,
-  Layers,
   Lightbulb,
   MapPin,
   MessagesSquare,
@@ -120,19 +119,6 @@ export const developerProjects: DeveloperProject[] = [
     type: 'site',
     link: 'https://golden-brick-website.vercel.app/',
     image: 'golden-brick.webp',
-    website: true,
-  },
-  {
-    id: 'developer-portfolio',
-    title: 'Portfolio v1 → v2 Redesign',
-    category: 'Interaction design',
-    icon: Layers,
-    stack: 'Vite · Lenis',
-    summary:
-      'The redesign brings a project archive, fluid page transitions and an AI portfolio assistant into a lighter site. Visitors can browse individual builds or ask a question about the work.',
-    type: 'site',
-    link: 'https://anekantjainsagar.netlify.app/',
-    image: 'portfolio.webp',
     website: true,
   },
   {

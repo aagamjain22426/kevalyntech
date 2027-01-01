@@ -71,7 +71,6 @@ export function answer(question: string, previous?: Service): Answer {
       (p.id === 'movie-recommendation' && q.includes('cinematch')) ||
       (p.id === 'golden-brick-trident-hills' && q.includes('trident hills')) ||
       (p.id === 'anantam' && q.includes('anantam')) ||
-      (p.id === 'developer-portfolio' && q.includes('portfolio redesign')) ||
       (p.id === 'local-rag' && /\brag\b/.test(q)),
   )
   if (example)
