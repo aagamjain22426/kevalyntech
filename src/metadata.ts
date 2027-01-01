@@ -1,4 +1,4 @@
-import { services, business as b, pathFor, guidePath, workPath, type Slug } from './catalogue'
+import { services, founders, business as b, pathFor, guidePath, workPath, type Slug } from './catalogue'
 
 type Page = { title: string; description: string; noindex?: boolean }
 const servicePages: Record<Slug, Page> = {
@@ -42,7 +42,7 @@ const pages: Record<string, Page> = {
   '/about': {
     title: 'About Our Digital Agency in Indore',
     description:
-      'Meet Kevalyn Tech, the Indore digital agency founded by Aagam Jain. Learn how we work with businesses in India and abroad, from first brief to handover.',
+      'Meet Aagam Jain, Anekant Jain and Akatva Jain, the founders of Kevalyn Tech in Indore. See how they approach client projects, technology and marketing.',
   },
   [workPath]: {
     title: 'Web, App & Performance Marketing Portfolio',
@@ -96,7 +96,13 @@ const org = {
     postalCode: b.postalCode,
     addressCountry: 'IN',
   },
-  founder: { '@type': 'Person', name: b.founder },
+  founder: founders.map(({ id, name, role }) => ({
+    '@type': 'Person',
+    '@id': home + 'about#' + id,
+    name,
+    jobTitle: role,
+    image: home + 'team/' + id + '.webp',
+  })),
 }
 const site = {
   '@type': 'WebSite',
@@ -195,12 +201,12 @@ export function metadata(path: string) {
     'og:image:width': '1200',
     'og:image:height': '630',
     'og:image:type': 'image/jpeg',
-    'og:image:alt': 'Kevalyn Tech’s cobalt loop sculpture',
+    'og:image:alt': 'Kevalyn Tech’s three-dimensional cobalt monogram',
     'twitter:card': 'summary_large_image',
     'twitter:title': title,
     'twitter:description': description,
     'twitter:image': image,
-    'twitter:image:alt': 'Kevalyn Tech’s cobalt loop sculpture',
+    'twitter:image:alt': 'Kevalyn Tech’s three-dimensional cobalt monogram',
   }
   return { title, tags, url, structured }
 }

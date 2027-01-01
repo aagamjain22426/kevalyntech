@@ -24,6 +24,26 @@ export const business = {
   country: 'India',
   founder: 'Aagam Jain',
 }
+export const founders = [
+  {
+    id: 'aagam',
+    name: business.founder,
+    role: 'Founder & Operator',
+    bio: 'Aagam leads operations and client delivery. He starts by asking what needs to change in your business, then works with you to set priorities, agree on a timeline and keep decisions moving.',
+  },
+  {
+    id: 'anekant',
+    name: 'Anekant Jain',
+    role: 'Co-Founder & Tech Lead',
+    bio: 'Anekant builds web apps and AI tools. He walks through a real task with the people who do it every day, then puts a working version in their hands so they can shape the next one.',
+  },
+  {
+    id: 'akatva',
+    name: 'Akatva Jain',
+    role: 'Co-Founder & Growth Catalyst',
+    bio: 'Akatva runs paid search and social campaigns. He asks which enquiries turn into customers, then tests ads and landing pages with you to see where your budget works hardest.',
+  },
+]
 export const address = [
   business.street,
   business.city,

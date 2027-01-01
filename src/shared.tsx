@@ -280,7 +280,7 @@ export function Footer() {
           </div>
           <div>
             <h2>Explore</h2>
-            {[...links, ['/contact', 'Contact']].map(([url, label]) => (
+            {[...links, ['/about#team', 'Our team'], ['/contact', 'Contact']].map(([url, label]) => (
               <Link to={url} key={url}>
                 {label}
               </Link>
@@ -324,12 +324,12 @@ export function Sculpture({ small = false }: { small?: boolean }) {
     >
       <div className="wash" />
       <img
-        width="1320"
-        height="1258"
+        width="1200"
+        height="1116"
         alt=""
         fetchPriority={small ? 'auto' : 'high'}
-        src="/media/loop.webp"
-        srcSet="/media/loop-sm.webp 680w, /media/loop.webp 1320w"
+        src="/media/kevalyn-mark.webp"
+        srcSet="/media/kevalyn-mark-sm.webp 600w, /media/kevalyn-mark.webp 1200w"
         sizes={small ? '360px' : '(max-width: 699px) 80vw, (max-width: 1400px) 41vw, 570px'}
       />
     </div>

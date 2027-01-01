@@ -9,6 +9,7 @@ import { withBuild } from './fixture.mjs'
 import { database } from '../server/database.mjs'
 import {
   business,
+  founders,
   address,
   mapUrl,
   services,
@@ -78,7 +79,24 @@ async function verify(page, baseURL) {
     assert.ok(!/Sahyog Apartment|452016/.test(body))
     const schema = JSON.parse(body.match(/<script[^>]+id="schema">(.*?)<\/script>/)[1])
     const graph = schema['@graph']
-    const office = graph.find((item) => item['@type'] === 'LocalBusiness').address
+    const company = graph.find((item) => item['@type'] === 'LocalBusiness')
+    const office = company.address
+    assert.deepEqual(company.founder.map((person) => person.name), [
+      'Aagam Jain',
+      'Anekant Jain',
+      'Akatva Jain',
+    ])
+    if (path === '/' || path === '/about') {
+      assert.ok(body.includes('id="team"'))
+      assert.ok(body.includes('/media/kevalyn-mark.webp'))
+      assert.ok(!body.includes('/media/loop'))
+      for (const { id, name, role } of founders) {
+        const person = company.founder.find((item) => item.name === name)
+        assert.equal(person.jobTitle, role)
+        assert.equal(person.image, business.url + '/team/' + id + '.webp')
+        assert.ok(body.includes('id="' + id + '"'))
+      }
+    }
     const url = business.url + path
     const webPage = graph.find((item) => item['@id'] === url + '#page')
     assert.equal(webPage.url, url)
@@ -245,6 +263,21 @@ async function verify(page, baseURL) {
   console.log(
     'Keyboard dropdown, mobile menu, legacy links and all five service selections verified after reload.',
   )
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Our team', exact: true }).click()
+  await page.waitForURL(baseURL + '/about#team')
+  await page.locator('#team:focus').waitFor()
+  const team = page.locator('#team')
+  assert.equal(await team.locator('h2').textContent(), 'The Minds Behind Kevalyn')
+  assert.equal(await team.locator('article').count(), 3)
+  for (const { id, name, role, bio } of founders) {
+    const member = team.locator('#' + id)
+    assert.equal(await member.locator('h3').textContent(), name)
+    assert.deepEqual(await member.locator('p').allTextContents(), [role, bio])
+    const portrait = member.getByAltText(name)
+    await portrait.scrollIntoViewIfNeeded()
+    await portrait.evaluate((img) => img.decode())
+  }
   await page.goto(workPath)
   const selectedTitles = [
     'TotalTrust Solutions',

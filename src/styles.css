@@ -812,9 +812,6 @@ footer a:hover,
   max-width: 425px;
   margin: auto;
 }
-.small img {
-  transform: rotate(102deg) var(--tilt, rotate(0deg));
-}
 .inline-link {
   color: var(--blue);
   text-decoration: underline;
