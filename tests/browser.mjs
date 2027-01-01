@@ -405,6 +405,8 @@ async function verify(page, baseURL) {
   assert.equal((await browse.textContent()).trim(), 'Explore all 35 projects')
   await browse.click()
   await page.waitForURL(baseURL + workPath)
+  await allStories.first().waitFor()
+  await cards.first().waitFor()
   assert.equal((await allStories.count()) + (await cards.count()), 35)
   await page.goto(developerPath)
   await page.reload()
