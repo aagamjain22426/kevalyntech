@@ -8,32 +8,32 @@ import { CampaignStory } from './CampaignStory'
 import { canonicalService, developerFilter, enquire, services } from './catalogue'
 import { developerProjects, type DeveloperProject } from './developerProjects'
 import { DeveloperStory, ProjectGallery } from './ProjectGallery'
-import { Eyebrow, Invite } from './shared'
+import { Eyebrow, icons, Invite } from './shared'
 import { useCarousel } from './useCarousel'
 import './work.css'
 
 type WorkItem = Project | DeveloperProject | Campaign
 
-// Keep the homepage editorial. Adding a new project never adds a slide automatically.
+// One featured project per service. Keep the CRM case study first.
 const selection = [
-  { id: 'totaltrust', label: 'TotalTrust' },
-  { id: 'local-rag', label: 'Local RAG' },
-  { id: 'designmate', label: 'DesignMate' },
-  { id: 'movie-recommendation', label: 'CineMatch AI' },
-  { id: 'golden-brick-crm', label: 'Golden Brick' },
-  { id: 'mindbridge', label: 'MindBridge' },
+  { service: services[4], short: 'CRM', id: 'totaltrust' },
+  { service: services[0], short: 'Web/App', id: 'pns' },
+  { service: services[1], short: 'Ads', id: 'maternity' },
+  { service: services[2], short: 'AI', id: 'local-rag' },
+  { service: services[3], short: 'SEO', id: 'efuel-india' },
 ]
-const builds = [...projects, ...developerProjects]
-const selected = selection.map(({ id }) => {
-  const project = builds.find((item) => item.id === id)
-  if (!project) throw new Error('Missing selected project ' + id)
+const catalogue: WorkItem[] = [...projects, ...campaigns, ...developerProjects]
+const selected = selection.map(({ id, service }) => {
+  const project = catalogue.find((item) => item.id === id)
+  if (!project || !matchesFilter(project, service))
+    throw new Error('Missing or mismatched project for ' + service.name)
   return project
 })
 const selectedIds = new Set(selection.map(({ id }) => id))
 const portfolio: WorkItem[] = [...selected]
 for (let i = 0; i < Math.max(projects.length, campaigns.length); i++) {
   if (projects[i] && !selectedIds.has(projects[i].id)) portfolio.push(projects[i])
-  if (campaigns[i]) portfolio.push(campaigns[i])
+  if (campaigns[i] && !selectedIds.has(campaigns[i].id)) portfolio.push(campaigns[i])
 }
 portfolio.push(...developerProjects.filter((p) => !selectedIds.has(p.id)))
 
@@ -203,18 +203,24 @@ export function Projects() {
       aria-roledescription="carousel"
     >
       <div className="work-controls">
-        <div className="work-choices" role="group" aria-label="Choose a project">
-          {selected.map((p, i) => (
-            <button
-              key={p.id}
-              title={p.title}
-              aria-label={'Show ' + selection[i].label}
-              aria-pressed={i === index}
-              onClick={() => select(i)}
-            >
-              {selection[i].label}
-            </button>
-          ))}
+        <div className="work-choices" role="group" aria-label="Choose a service">
+          {selection.map(({ service, short }, i) => {
+            const Icon = icons[service.slug]
+            return (
+              <button
+                key={service.slug}
+                title={selected[i].title}
+                data-service={service.slug}
+                aria-pressed={i === index}
+                onClick={() => select(i)}
+              >
+                <Icon size={20} aria-hidden="true" />
+                <span className="work-choice-full">{service.name}</span>
+                <span className="work-choice-short">{short}</span>
+                <span className="sr-only"> — {selected[i].title}</span>
+              </button>
+            )
+          })}
         </div>
         <div className="work-paging">
           <button aria-label="Previous project" onClick={() => move(-1)}>
@@ -241,6 +247,7 @@ const filters = [
   services[1],
   developerFilter,
   services[2],
+  services[3],
   services[4],
   { slug: 'website', name: 'Website only' },
   { slug: 'management-system', name: 'Management system' },
@@ -255,6 +262,7 @@ function matchesFilter(p: WorkItem, active: (typeof filters)[number]) {
   if ('category' in p) {
     if (active === developerFilter) return true
     if (active === services[2]) return p.ai
+    if (active === services[3]) return p.seo
     if (active === services[4] || active.slug === 'management-system') return p.crm
     if (active.slug === 'android-app') return p.android
     return active.slug === 'website' && p.website

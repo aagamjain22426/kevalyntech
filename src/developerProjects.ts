@@ -33,6 +33,7 @@ export type DeveloperProject = {
   image: string
   website?: boolean
   ai?: boolean
+  seo?: boolean
   crm?: boolean
   android?: boolean
 } & ({ type: 'code' | 'site' | 'app'; link: string } | { type: 'preview' })
@@ -126,9 +127,10 @@ export const developerProjects: DeveloperProject[] = [
     title: 'Efuel India',
     category: 'EV charging',
     icon: Zap,
-    stack: 'Product catalogue',
+    stack: 'Technical SEO · Structured data · XML sitemap',
     summary:
-      'A product showcase helps people compare charging equipment by power and use case. It brings smaller charging units and high-capacity commercial systems into one catalogue.',
+      'Efuel India’s website helps buyers compare EV chargers. An XML sitemap guides search engines to the site’s pages, while structured data identifies the business and its website.',
+    seo: true,
     type: 'site',
     link: 'https://www.efuelindia.com/',
     image: 'efuelindia.jpg',
