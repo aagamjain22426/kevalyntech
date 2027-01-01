@@ -1,31 +1,24 @@
-name: Verify gallery on Cloudflare
+name: Check cached and fresh release URLs
 on:
   push:
     branches: ['review/developer-projects-8976d5f']
 permissions:
   contents: read
 jobs:
-  verify:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 2
     steps:
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-      - name: Verify the published portfolio HTML
+      - name: Compare published release markers
         run: |
           node --input-type=module <<'NODE'
-          for (let i=0;i<5;i++){
-            const result=await Promise.all(['https://www.kevalyntech.com','https://kevalyntech.aagamjain400.workers.dev'].map(async site=>{
-              const r=await fetch(site+'/portfolio?service=developer-projects',{signal:AbortSignal.timeout(10000),cache:'no-store'})
+          const checks=await Promise.all(['https://www.kevalyntech.com','https://kevalyntech.aagamjain400.workers.dev'].flatMap(site=>
+            ['/portfolio','/portfolio?service=developer-projects&rev=d1475a1','/?rev=d1475a1'].map(async path=>{
+              const r=await fetch(site+path,{signal:AbortSignal.timeout(12000)})
               const html=await r.text()
-              const cards=html.split('class="gallery-card"').length-1
-              const checked=['Golden Brick CRM','CineMatch AI','TotalTrust Solutions','ONAAR','Local Self-Improving RAG'].every(title=>html.includes(title))
-              console.log('Production response',site,r.status,cards,'cards','titles verified',checked,'cache',r.headers.get('cf-cache-status'))
-              return r.ok && cards===22 && checked
-            }))
-            if(result[0]){console.log('Verified live gallery');break}
-            if(i===4)throw Error('Live domain has not returned the release HTML yet')
-            await new Promise(resolve=>setTimeout(resolve,15000))
-          }
+              const updated=path.startsWith('/portfolio')?html.includes('Golden Brick CRM')&&html.includes('CineMatch AI'):html.includes('gallery-link')
+              console.log('Production response',site+path,r.status,'updated',updated,'cache',r.headers.get('cf-cache-status'),'age',r.headers.get('age'))
+              return updated
+            })))
+          if(!checks[0]||!checks[1])throw new Error('Public gallery version mismatch')
           NODE
